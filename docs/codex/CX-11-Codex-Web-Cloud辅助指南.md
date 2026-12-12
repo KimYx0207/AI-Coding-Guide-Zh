@@ -101,6 +101,43 @@ node -e "const {queue}=require('./queue.cjs'); const a=[12,3,3]; console.log(que
 
 练习沿用 [OpenAI 云端事故排查案例](https://learn.chatgpt.com/use-cases/incident-to-tested-fix)中先复现再验证的做法，也参考了 [GitHub Copilot 的任务拆分建议](https://docs.github.com/en/copilot/tutorials/cloud-agent/get-the-best-results)。这里把业务现场换成虚构叫号台，限定只改一处，再留一道独立验收题。
 
+## 浏览器能打开首页，能说明云端环境已经配好了吗
+
+假设同事报告“云端预览能打开校对页，但按回车不出结果”。控制台没有给你错误截图。可以照 [OpenAI 的故障复现案例](https://learn.chatgpt.com/use-cases/incident-to-tested-fix)先准备一份最小材料，让接手的人不必猜是数据、环境还是某个文件漏了。
+
+这题先在本机做。取[章节校对页](../../examples/codex-lab/harbor/README.md)的原始副本，另建一个 `preview` 空目录。只把 `index.html`、`style.css` 和 `chapters.js` 复制进去，先不复制 `view.js`。分别打开两份 HTML。在输入框填 `01:01`，按回车。这个时刻特意避开了练习里另一个已知的章节起点问题。
+
+![只复制三个文件时的章节校对页，左侧能看见输入框，右边的章节起点列表却是空的](images/preview-missing.png)
+
+| 所见 | 完整目录 | 缺少脚本的预览目录 |
+|---|---|---|
+| 标题、输入框和定位按钮 | 都能看见 | 也能看见 |
+| 右侧有没有六行章节 | 有 | 列表是空的 |
+| 能否定位到“修船铺的雨棚” | 可以 | 没有这条结果 |
+
+试着在两个目录各运行一次下面的命令。它会逐个读取本页两条脚本引用的文件名，并检查同目录下有没有对应文件。这里只针对练习里的双引号写法，不能拿来检查所有网页。
+
+```bash
+node -e "const fs=require('node:fs');const html=fs.readFileSync('index.html','utf8');for(const tag of html.matchAll(/<script src=\x22([^\x22]+)\x22/g)){console.log(tag[1],fs.existsSync(tag[1]))}"
+```
+
+预览目录应该报 `chapters.js true` 和 `view.js false`。把原来的 `view.js` 复制过去，刷新后再试一次。这个问题只要补齐交付文件就能恢复。重新安装 Node.js、换模型、开放更多出站网络都解决不了目录里少一个脚本的问题。
+
+### 换到真正的云端预览怎么查
+
+先把上面的现象写成一份简短的故障单。下例适用于你有权限查看、已包含练习材料的仓库。没有相应环境，就保留本机的对照结果，别把它写成云端实测。
+
+```text
+请只检查当前提交中的 examples/codex-lab/harbor 及实际交给预览的文件。
+先记录提交、运行目录和预览地址。比较 HTML 引用的脚本，在源码、交付目录和预览中分别能否找到。
+有浏览器工具时打开校对页，检查六行章节，再输入 01:01 按回车。
+请报告页面状态和第一个失败环节，暂不改代码、重建环境或发布。
+```
+
+源码和交付目录都齐全，浏览器却没有读到 `view.js`，才轮到你看请求实际走了哪个地址、返回的究竟是脚本还是错误页。如果首页文件里压根没有这条引用，应当先查预览是不是拿错了版本。
+
+按[云环境说明](https://learn.chatgpt.com/docs/environments/cloud-environments)，准备依赖的命令可以记录在 **Install script**，启动服务和判断是否就绪的步骤可以交给 **Start skill**。后者别只写“首页返回 200”。对这个页面，等到六个章节按钮出现，定位 01:01 得到预期标题，才是读者真的能用的信号。运行环境提供 **Browser Use** 时，可以直接请求它做这个检查。项目没有自带浏览器测试时，不必先替项目加一整套测试依赖。
+
 ## 需要访问私有服务怎么办
 
 网络、认证和资源权限分别检查。能连到服务，不代表任务可以读某个仓库。服务能返回数据，也不代表数据可以写入报告。

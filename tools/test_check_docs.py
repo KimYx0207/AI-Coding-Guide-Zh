@@ -6,17 +6,19 @@ from tools.check_docs import check_orders, visible_lines
 
 
 class IllustrationChecks(unittest.TestCase):
-    def test_claude_code_lessons_have_described_figures(self):
-        folder = Path(__file__).resolve().parents[1] / "docs/claude-code"
-        lessons = sorted(folder.glob("[0-9][0-9]-*.md"))
-        self.assertTrue(lessons, "No numbered Claude Code lessons found")
-        for lesson in lessons:
-            with self.subTest(lesson=lesson.name):
-                lines = visible_lines(lesson.read_text(encoding="utf-8-sig"))
-                figures = [line.strip() for _, line in lines if line.lstrip().startswith("![")]
-                self.assertTrue(figures, "Missing in-text illustration")
-                for figure in figures:
-                    self.assertRegex(figure, r"^!\[\s*[^\s\]][^\]]*\]\((?:<[^<>\s]+>|[^<>\s]+)\)$")
+    def test_active_lessons_have_described_figures(self):
+        docs = Path(__file__).resolve().parents[1] / "docs"
+        series = ("claude-code", "codex", "workbuddy", "grok-bot", "doubao-work", "dsh", "antigravity")
+        for name in series:
+            lessons = sorted((docs / name).glob("*[0-9][0-9]-*.md"))
+            self.assertTrue(lessons, f"No numbered lessons found in {name}")
+            for lesson in lessons:
+                with self.subTest(lesson=lesson.name):
+                    lines = visible_lines(lesson.read_text(encoding="utf-8-sig"))
+                    figures = [line.strip() for _, line in lines if line.lstrip().startswith("![")]
+                    self.assertTrue(figures, "Missing in-text illustration")
+                    for figure in figures:
+                        self.assertRegex(figure, r"^!\[\s*[^\s\]][^\]]*\]\((?:<[^<>\s]+>|[^<>\s]+)\)$")
 
 
 class OrderChecks(unittest.TestCase):

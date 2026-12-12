@@ -73,6 +73,48 @@ Codex 先看技能名称和描述，匹配任务后才读取完整说明。把�
 
 当规则复杂起来，再把样例放进 `references/`，把可重复执行的检查放进 `scripts/`，在正文写清什么时候读取或运行。以本教程为例，仓库已经有 `python tools/check_docs.py --links-only` 检查本地链接。要复用它，就明确修改技能的只读约定、运行位置和执行范围。不要一边禁止执行命令，一边又要求它运行脚本。
 
+### 把一份节目目录交给技能，先让脚本把数字查清楚
+
+一位编辑每周拿到两张表，一张是准备上线的节目目录，另一张是已经签发的清单。最怕同事把两集同名节目合成一集，同时又漏掉同一集改过两次标题。检查编号和逐字比较适合交给程序。哪一行可以留下，哪些内容需要回去问编辑，适合让技能结合上下文说明。
+
+上一份 `check-lesson` 明确不运行程序。保留它，另做一项有独立名字的技能。参考[保存工作流程的官方案例](https://learn.chatgpt.com/use-cases/reusable-codex-skills)，先准备一份已知有错的输入和一个能交给同事的结果，再决定要把哪几步固定下来。
+
+把[练习材料](../../examples/codex-lab/README.md)中的 `catalog` 目录复制到项目之外，作为新的练习目录。先别装技能，打开 [listed.txt](../../examples/codex-lab/catalog/listed.txt) 和 [approved.txt](../../examples/codex-lab/catalog/approved.txt)。每行开头是集号，空格后是标题。签发清单里的 S03、S04 都叫《海边访谈》，这是编辑有意安排的上下两集。
+
+在 `catalog` 目录打开终端，先读[核对程序](../../examples/codex-lab/catalog/catalog-proof/scripts/compare.cjs)，确认它只读两份本地文件，再执行下面两条命令。
+
+```bash
+node catalog-proof/scripts/compare.cjs listed.txt approved.txt
+node catalog-proof/scripts/compare.cjs approved.txt approved.txt
+```
+
+第一条会报告四个问题并以 2 退出。S02 旧标题仍在第 2 行，第 3 行又登了新标题，所以既有标题冲突，也有重复编号。S06 没有相应签发记录，S03 则从目录里漏掉了。第二条把签发清单跟自己对照，应当退出 0，两个同名节目都要保留。
+
+![两份节目单按集号对齐，S02 旧标题和重复编号各算一个问题，另有 S03 缺失和 S06 多出](../../images/codex/06-catalog.png)
+
+### 别把“发现四处差异”写成“执行失败”
+
+在练习目录下建立 `.agents/skills/`，把整个 `catalog-proof` 文件夹复制进去，脚本和 [SKILL.md](../../examples/codex-lab/catalog/catalog-proof/SKILL.md) 保持相对位置。最终应该能打开这两个路径。
+
+```text
+.agents/skills/catalog-proof/SKILL.md
+.agents/skills/catalog-proof/scripts/compare.cjs
+```
+
+从这个练习目录重新开始一条能读取本地技能的对话。按当前入口选择 `catalog-proof`，让它执行本次被允许的检查。
+
+```text
+请用 catalog-proof 核对 listed.txt 和 approved.txt，后者是签发清单。
+只运行技能里的 compare.cjs，不改文件。
+编辑最多有一分钟，先说该保留哪条，再说漏了什么、还要找谁确认。
+```
+
+打开工具记录，核对它运行的是复制到技能目录里的程序，而且两个参数顺序正确。**理想的交接应该能指导下一步。** 例如“S02 以第 3 行为准，第 2 行仍是旧标题。补回 S03，S04 保留。S06 请签发人确认是否另有批准记录，暂不自行删除。”
+
+用一个新反例考它。复制签发清单，另存为 `conflict.txt`，把 S04 的编号改成 S03，标题不用改。这次把第二个参数换成 `conflict.txt`。程序应以 1 退出，因为参照表本身已经有两个 S03。此时需要找编辑要一份能唯一确定每一集的签发清单。若助手还在建议补 S04、删 S06，说明它没有根据退出原因停下来。
+
+这一轮结束后，真正值得带去下一档节目的，是 `SKILL.md` 对三种结果的处理约定和旁边的脚本。把练习表留在练习目录。实际业务如果允许重复集号，先改核对规则，再用两份已知结论的表重验。
+
 ## 在 Mac 上录制操作
 
 如果你的流程主要是在应用之间点击和复制，可以在支持 Computer Use 的 Mac 上试试 [Record & Replay](https://learn.chatgpt.com/docs/extend/record-and-replay)。先关闭无关窗口，用样例资料演示。

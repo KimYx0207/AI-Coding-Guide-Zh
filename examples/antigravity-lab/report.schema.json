@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "properties": {
+    "requests": { "type": "integer" },
+    "accepted": { "type": "integer" },
+    "seats": { "type": "integer" }
+  },
+  "required": ["requests", "accepted", "seats"]
+}

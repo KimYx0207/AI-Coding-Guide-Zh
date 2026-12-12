@@ -40,6 +40,56 @@ echo '{"tool_input":{"file_path":"progress.cjs"}}' | node .claude/hooks/keep-tes
 
 第一行应返回包含 `deny` 的 JSON，第二行应正常结束且没有输出。两次都报错时，先检查目录、文件名和 Node.js 环境。
 
+### 再测三个容易混淆的输入
+
+两行命令能确认最普通的情况。后来有同事把测试文件搬进 `demo` 目录，另一个人又保存了一份带 `.bak` 后缀的备份。你希望前者仍受保护，后者不受影响。还有一种情况更难从外表分辨，脚本根本没收到文件名，也可能一句话都没写到标准输出。
+
+在练习目录的根部新建 `check-hook.cjs`，放在 `progress.cjs` 旁边。这段检查把模拟消息直接送进 Hook，不会真的改任何目标文件。
+
+```javascript
+const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
+
+function check(input) {
+  const run = spawnSync(process.execPath, ['.claude/hooks/keep-test.cjs'], {
+    input: JSON.stringify({ tool_input: input }),
+    encoding: 'utf8'
+  });
+  if (run.error) throw run.error;
+  return run;
+}
+
+for (const file of ['progress.test.cjs', 'demo/PROGRESS.TEST.CJS']) {
+  const run = check({ file_path: file });
+  assert.equal(run.status, 0, run.stderr);
+  assert.ok(run.stdout.trim(), file + ' 没有得到拦截结果');
+  const decision = JSON.parse(run.stdout).hookSpecificOutput;
+  assert.equal(decision.hookEventName, 'PreToolUse');
+  assert.equal(decision.permissionDecision, 'deny');
+}
+for (const file of ['progress.cjs', 'progress.test.cjs.bak']) {
+  const run = check({ file_path: file });
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(run.stdout, '');
+}
+const missing = check({});
+assert.notEqual(missing.status, 0);
+assert.match(missing.stderr, /没有收到目标路径/);
+console.log('hook checks passed');
+```
+
+运行 `node check-hook.cjs`。看到 `hook checks passed`，说明五种输入都符合目前的约定。下表列出其中最容易混淆的三种结果。
+
+| 模拟消息里的路径 | 退出结果 | 判断依据 |
+|---|---|---|
+| `demo/PROGRESS.TEST.CJS` | 正常退出 | 输出的 JSON 包含 `deny`，文件名匹配时忽略了大小写 |
+| `progress.test.cjs.bak` | 正常退出 | 标准输出为空，备份的完整文件名不匹配 |
+| 没有 `file_path` | 异常退出 | 错误信息指向缺失的路径，脚本没能作出判断 |
+
+可以故意在练习脚本里去掉 `.toLowerCase()` 再测。前面那两条手工命令仍会得到原来的结果，新检查却会指出大写文件名没有得到拦截。恢复后再跑到通过。
+
+这里还没有启动 Claude Code。缺少路径时，脚本异常退出后，宿主是否会继续执行工具，要看下一节的配置。按[官方的失败处理说明](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)，命令类型的 Hook 从 2.1.295 起支持 `onFailure: "block"`。
+
 ## 接入 Claude Code
 
 在练习副本的 `.claude/settings.local.json` 写入下面的配置。已有设置时把事件合并进去，别覆盖其他内容。该脚本由 Claude Code 启动，使用你本机的权限，加载别人的项目设置前也要检查它运行了什么。

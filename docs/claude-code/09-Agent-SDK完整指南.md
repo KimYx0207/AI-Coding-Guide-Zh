@@ -75,8 +75,9 @@ async def main():
             for block in message.content:
                 if isinstance(block, ToolResultBlock):
                     print("返回", block.tool_use_id, "报错" if block.is_error else "已返回")
-                    if not block.is_error and block.tool_use_id in reads:
-                        missing.discard(reads[block.tool_use_id])
+                    path = reads.pop(block.tool_use_id, None)
+                    if path is not None and not block.is_error:
+                        missing.discard(path)
         elif isinstance(message, ResultMessage):
             if message.is_error or message.subtype != "success":
                 raise RuntimeError(f"审查未完成，结束状态为 {message.subtype}")
@@ -147,6 +148,7 @@ async function main() {
         if (block.type === "tool_result") {
           console.log("返回", block.tool_use_id, block.is_error ? "报错" : "已返回");
           const file = reads.get(block.tool_use_id);
+          reads.delete(block.tool_use_id);
           if (file && !block.is_error) missing.delete(file);
         }
       }
@@ -182,6 +184,63 @@ main().catch((error) => {
 图中把调用标识简写成 A、B、C。假如日志在 B 报错时结束，哪怕已经有两条 `Read` 请求，程序也只读到了一份文件。C 必须指向刚才失败的那份测试文件，重复读一遍源码补不上这条记录。
 
 再做一次反向检查。只在练习副本里把 `progress.test.cjs` 临时改名，保留 `progress.cjs`，重新运行脚本。它应在发起模型请求前报出缺少的文件名。把文件名改回去，再试一次只缺源码的情况。最后恢复原名。完成这两次检查就可以结束，下面的进阶内容按需选读。
+
+## 没有模型额度，能先把审查程序里的错误跑出来吗
+
+可以。先想象一次真实的返工。程序记录了两次成功的 `Read`，于是把“已核对两个文件”发给了后续步骤。后来发现这两次都读的是 `progress.cjs`，测试文件一次也没读到。再仔细看，还有一条读取测试文件的请求，它的返回是错误。
+
+与其一遍遍让模型碰巧触发这个情况，不如保存一段虚构的调用记录，直接测试自己接收消息的逻辑。下面用简短元组表示已经从 SDK 消息里取出的字段，省去路径解析和模型调用。选 Python 的读者可以保存为 `replay_reads.py`，用本章开头的 Python 解释器运行。它只用标准库。
+
+```python
+def verdict(events):
+    pending = {}
+    missing = {"progress.cjs", "progress.test.cjs"}
+    for kind, call_id, value in events:
+        if kind == "Read":
+            pending[call_id] = value
+        elif kind == "return":
+            path = pending.pop(call_id, None)
+            if path is not None and value == "ok":
+                missing.discard(path)
+        elif kind == "end":
+            if value != "success":
+                return "审查未完成"
+            if missing:
+                return "还缺 " + ", ".join(sorted(missing))
+            return "两份文件都有读取记录"
+    return "没有结束消息"
+
+
+first = [
+    ("Read", "a", "progress.cjs"),
+    ("Read", "b", "progress.test.cjs"),
+    ("return", "b", "error"),
+    ("return", "a", "ok"),
+    ("Read", "c", "progress.cjs"),
+    ("return", "c", "ok"),
+]
+retry = [("Read", "d", "progress.test.cjs"), ("return", "d", "ok")]
+done = [("end", "", "success")]
+print(verdict(first + done))
+print(verdict(first + retry))
+print(verdict(first + retry + [("end", "", "error")]))
+print(verdict(first + retry + done))
+```
+
+四次运行的差别很小。先遮住右栏，沿着同一个调用编号把请求和返回连起来。
+
+| 交给程序的记录 | 应得到什么 |
+|---|---|
+| 读 a、b、c，然后正常结束 | 还缺 progress.test.cjs |
+| 再加上 d 的重试，但记录到此中断 | 没有结束消息 |
+| d 读到了文件，随后整体报错 | 审查未完成 |
+| d 读到了文件，随后正常结束 | 两份文件都有读取记录 |
+
+再把 `retry` 里的返回编号从 d 改成 b。旧的 b 已经以错误结束，新的 d 还没收到返回。即使最后一行仍是 `success`，也应该重新报告缺少测试文件。这是一个很便宜的反例，能暴露“收到任何一次成功就给最后一项打勾”的错误。回到上面的两个 SDK 程序，留意按标识取记录的地方，两个例子都在**取出后移走**，让一次请求只认自己的第一次返回。
+
+还有一个实际限制。一次 `Read` 可能只返回文件的一部分。你可以确认有读取记录，若要证明模型看过具体断言，还得把它给出的行号、原句与本机文件对上。
+
+如果以后让程序接收结构化结果，按[官方 SDK 说明](https://code.claude.com/docs/en/agent-sdk/structured-outputs)设置输出格式后，消息里还可能出现名为 `StructuredOutput` 的调用。一次提交没有通过格式检查，模型可能再试。看到一次调用请求就保存它的参数，会把被拒绝的候选答案也存进去。等成功结束后再读取结果消息里的 `structured_output`，别把这个内部步骤算成又一次文件读取。
 
 ## 进阶，把读取、工具和审批分开
 

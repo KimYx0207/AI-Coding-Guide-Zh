@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>阅读周｜排班试算</title>
+<style>
+:root { color-scheme: light; font-family: system-ui, "Microsoft YaHei", sans-serif; color: #153443; background: #f2f6f7; }
+body { max-width: 54rem; margin: 3rem auto; padding: 0 1.1rem; }
+h1 { margin: .45rem 0; letter-spacing: -.03em; font-size: clamp(1.9rem, 6vw, 2.8rem); }
+p { line-height: 1.7; }
+.eyebrow { font-size: .88rem; font-weight: bold; letter-spacing: .15em; color: #006a5b; }
+#total { padding: 1.1rem 1.35rem; font-size: 1.15rem; background: #143747; color: white; border-radius: .65rem; font-weight: 600; }
+#total.invalid { background: #8c2d1b; }
+table { width: 100%; border-collapse: collapse; background: white; }
+th, td { text-align: center; padding: .85rem .45rem; border-bottom: 1px solid #d3e0e3; font-variant-numeric: tabular-nums; }
+thead { color: #344e60; background: #dce8eb; }
+input, button { color: inherit; border-radius: .35rem; border: 1px solid #749194; padding: .6rem; font: inherit; }
+input { width: 4.7em; box-sizing: border-box; text-align: center; background: #fff6d6; }
+input[aria-invalid="true"] { border: 2px solid #992e10; background: #ffede6; }
+button { cursor: pointer; background: white; padding: .6rem 1rem; }
+:focus-visible { outline: 3px solid #006a5b; outline-offset: 3px; }
+.short { color: #982f1a; background: #fff0e6; font-weight: 600; }
+.extra { color: #006650; background: #e5f6ef; }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.3rem; }
+small { line-height: 1.8; color: #405c68; }
+@media (max-width: 590px) {
+ body { margin: 1.2rem auto; padding: 0 .7rem; }
+ table { font-size: .9rem; }
+ th, td { padding: .8rem .14rem; }
+ input { width: 3.5em; padding: .5rem .15rem; font-size: 1rem; }
+ .foot { align-items: flex-start; flex-direction: column-reverse; }
+}
+</style>
+</head>
+<body>
+<header>
+<span class="eyebrow">阅读周　/　志愿者安排</span>
+<h1>每个时段还缺几个人？</h1>
+<p id="hint">在浅黄色格子里改请假人数。只填从 0 到原定人数之间的整数。不同岗位不能自动调人。</p>
+</header>
+<main>
+<noscript>请在允许脚本的本地浏览器里打开练习文件，或用配套表格手算。</noscript>
+<p id="total" role="status">准备核对排班</p>
+<table aria-label="四个时段与岗位的排班">
+<thead><tr><th scope="col">岗位</th><th scope="col">需要</th><th scope="col">原定</th><th scope="col">请假</th><th scope="col">到岗</th><th scope="col">结果</th></tr></thead>
+<tbody id="schedule"></tbody>
+</table>
+<div class="foot">
+<small>按岗位分别计算，再把缺口相加。上午和下午分开计人次。<br>本页只用于试算，修改不会保存或发送。</small>
+<button type="button" id="reset">恢复原表</button>
+</div>
+</main>
+<script>
+const data = [
+  ['上午登记', 3, 3, 1],
+  ['上午引导', 2, 3, 0],
+  ['下午登记', 2, 2, 0],
+  ['下午引导', 3, 3, 1]
+];
+const total = document.querySelector('#total');
+const table = document.querySelector('#schedule');
+const rows = data.map(([label, need, planned, leave]) => {
+  const row = table.insertRow();
+  const title = document.createElement('th');
+  title.scope = 'row';
+  title.textContent = label;
+  row.append(title);
+  row.insertCell().textContent = need;
+  row.insertCell().textContent = planned;
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.inputMode = 'numeric';
+  input.value = String(leave);
+  input.setAttribute('aria-label', label + '请假人数');
+  input.setAttribute('aria-describedby', 'hint');
+  input.addEventListener('input', refresh);
+  row.insertCell().append(input);
+  return { label, need, planned, leave, input, onDuty: row.insertCell(), status: row.insertCell() };
+});
+function refresh() {
+  let missing = 0;
+  const errors = [];
+  for (const { label, need, planned, input, onDuty, status } of rows) {
+    const raw = input.value.trim();
+    const valid = /^\d+$/.test(raw) && Number(raw) <= planned;
+    input.setAttribute('aria-invalid', String(!valid));
+    if (!valid) {
+      errors.push(label);
+      onDuty.textContent = '—';
+      status.className = 'short';
+      status.textContent = '限 0 到 ' + planned + ' 人';
+      continue;
+    }
+    const count = planned - Number(raw);
+    const gap = need - count;
+    missing += Math.max(gap, 0);
+    onDuty.textContent = count;
+    status.className = gap > 0 ? 'short' : gap < 0 ? 'extra' : '';
+    status.textContent = gap > 0 ? '缺 ' + gap + ' 人' : gap < 0 ? '多 ' + (-gap) + ' 人' : '刚好';
+  }
+  total.className = errors.length ? 'invalid' : '';
+  total.textContent = errors.length
+    ? '先核对' + errors.join('、') + '的请假人数，暂不合计。'
+    : missing ? '按各岗位分别安排，还需补 ' + missing + ' 人次。' : '四个岗位都已排足。';
+}
+document.querySelector('#reset').addEventListener('click', () => {
+  for (const { input, leave } of rows) input.value = String(leave);
+  refresh();
+});
+refresh();
+</script>
+</body>
+</html>

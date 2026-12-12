@@ -1,0 +1,6 @@
+13:01 A17 request=2 before=2 accepted=no after=2
+13:02 B06 request=4 before=5 accepted=yes after=1
+13:03 A17 request=1 before=2 accepted=yes after=1
+13:04 B06 request=2 before=1 accepted=no after=1
+13:05 B06 request=1 before=1 accepted=no after=1
+13:06 C21 request=1 before=0 accepted=no after=0

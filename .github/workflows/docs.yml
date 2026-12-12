@@ -30,3 +30,11 @@ jobs:
         run: node examples/ai-coding-lab/check.cjs
       - name: Check DSH exercise and handover cases
         run: node --test examples/dsh-lab/reconcile.test.cjs
+      - name: Check screening, catalog, and podcast exercises
+        run: node --test examples/dsh-lab/screening.test.cjs examples/codex-lab/lessons.test.cjs
+      - name: Verify the Antigravity starter and independent fix
+        run: node examples/antigravity-lab/verify.cjs
+      - name: Check the theater report against the historical log
+        run: node --test examples/antigravity-lab/report.test.cjs
+      - name: Check the Claude Code handover against the source notes
+        run: node --test examples/claude-code-lab/review.test.cjs

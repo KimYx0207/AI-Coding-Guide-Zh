@@ -10,9 +10,11 @@
 
 </div>
 
-助手说“修好了”，你怎么知道它真的跑过测试？上午 10 人报名，出席率 90%。下午 30 人报名，出席率 50%。为什么全天的出席率是 60%？这里有六套中文教程。先挑一件你想做的事，用文里的虚构材料试一次，再对照原始记录、文件或测试结果判断答案能不能用。
+剧场明明还剩两张票，为什么一次选两张却被拒绝？两场活动分别有 10 人和 30 人报名，出席率是 90% 和 50%，为什么全天的出席率只有 60%？这套课从这些具体问题出发，带你给助手准备材料、检查它做了什么，再拿原始数据或测试结果核对答案。
 
 [飞书知识库](https://my.feishu.cn/wiki/WWTowljKriTaDzkqH8mc2Hv8nnh) · [练习材料](examples/README.md) · [更新记录](CHANGELOG.md) · [旧版案例与工具版本](#版本与适用范围) · [作者与许可](NOTICE)
+
+**按工具选课**　[Claude Code](#claude-code) · [Codex](#codex) · [WorkBuddy](#workbuddy) · [Grok Bot](#grok-bot) · [豆包工作](#豆包工作) · [DeepSeek Harness](#deepseek-harnessdsh) · [Google Antigravity](#google-antigravity)
 
 ## 今天想做什么
 
@@ -28,14 +30,14 @@
 | 让云端助手整理登记表 | [安装和登录 Grok Bot](docs/grok-bot/GB-01-第一次交办任务.md) | [找出还在保管的物品](docs/grok-bot/GB-01-第一次交办任务.md#把下面这段话粘进对话) |
 | 根据报名记录做一页汇报 | [打开豆包工作](docs/doubao-work/DW-01-从记录到交接单.md) | [核对两场活动的整体出席率](docs/doubao-work/DW-03-表格与汇报.md#先做一张能复算的表) |
 | 查报错后哪些任务还得重做 | [启动 DeepSeek Harness](docs/dsh/DS-01-启动与配置.md) | [按时间读六行日志](docs/dsh/DS-02-文件审查与验证.md#准备一份只有六行的日志) |
+| 一步步查明剧场为什么有票却选不了 | [打开 Antigravity 和练习目录](docs/antigravity/AG-01-选对入口和项目.md) | [用手机宽度复测售完后的页面](docs/antigravity/AG-03-浏览器验收.md) |
+| 从不断变动的报名表里还原傍晚六点的名单 | [报名流水](examples/antigravity-lab/studio/teams.csv) | [解释还有两席却不能叫候补的原因](docs/antigravity/AG-10-办公数据与调研.md) |
 
-已经做过表格题？试试[独立核对两份发放率相同的报表](docs/doubao-work/DW-03-表格与汇报.md#独立练习核对资料发放表)。两份报告都写着 85%，但只有一份能对上原始记录。
-
-想看一次完整的核对过程，可以从[七行订单的逐笔图解](docs/claude-code/07-Skills定制完整指南.md#先把计算规则讲清楚)开始。已经会算合计了，再试试[座位总数正确、分组却有错的表](docs/grok-bot/GB-02-文件交接与复核.md#试一份每行都算得通的错表)。喜欢用程序验证，可以下载[展馆交班练习](examples/dsh-lab/README.md)，看看哪些图片需要重做、哪些还得等回执。
+想试试更完整的项目，可以做[播客章节定位器](docs/codex/CX-15-播客章节定位器.md)、[互动排班页](docs/doubao-work/DW-06-互动排班页.md)，或[一份能追到原文的竞品比较页](docs/grok-bot/GB-06-竞品调研与页面.md)。还可以在[按岗位整理的 20 个案例](docs/antigravity/AG-11-官方案例实战地图.md)中选一道题，先写答案，再看反例。
 
 打开订单表等单个材料后，可以点 GitHub 文件工具栏里的 **Download raw file** 下载原文件，也可以直接复制课程里的表格。
 
-前两项用的是[同一份代码](examples/progress-lab/README.md)。第一次运行时会看到 `NaN`，它表示算不出有效的数值。已经用 Claude Code 修过的读者，请为 Codex 另建一个目录，用原始文件[保存一次修改前的版本](docs/codex/CX-02-Codex-App桌面工作流完整指南.md#把练习目录交给-app)，才能对照两种工具各自改了什么。
+Claude Code 和 Codex 入门课用的是[同一份代码](examples/progress-lab/README.md)。第一次运行时会看到 `NaN`，它表示算不出有效的数值。已经用 Claude Code 修过的读者，请为 Codex 另建一个目录，用原始文件[保存一次修改前的版本](docs/codex/CX-02-Codex-App桌面工作流完整指南.md#把练习目录交给-app)，才能对照两种工具各自改了什么。
 
 想继续练习，可以打开 [10 个编程练习，分成 5 组](examples/ai-coding-lab/README.md) 和 [一页速查卡](docs/ai-coding/速查卡.md)。配套脚本可以离线核对样例。要知道你自己的助手做得怎样，还需要把它的实际输出和参考结果逐项比较。
 
@@ -58,6 +60,8 @@
 11. [管理团队权限和项目约定](docs/claude-code/11-企业实战完整指南.md)
 12. [从手机或浏览器继续本地会话](docs/claude-code/12-Remote-Control完整指南.md)
 13. [接收外部事件，安排定时任务](docs/claude-code/13-Channels与计划任务完整指南.md)
+14. [批量检查交接单，拦住缺失和错误的答案](docs/claude-code/14-命令行批量核对.md)
+15. [用检查点撤回一次改动，再去浏览器复测](docs/claude-code/15-撤回修改与浏览器复测.md)
 
 ### Codex
 
@@ -77,6 +81,7 @@
 12. [使用 Codex 命令行](docs/codex/CX-12-Codex-CLI辅助完整指南.md)
 13. [核对团队的安全设置](docs/codex/CX-13-Codex安全企业完整指南.md)
 14. [在 Codex 和 Claude Code 之间选择](docs/codex/CX-14-Codex与Claude-Code对比指南.md)
+15. [做一个播客章节定位器，再用一段九秒预告片复查](docs/codex/CX-15-播客章节定位器.md)
 
 ### WorkBuddy
 
@@ -92,6 +97,7 @@
 8. [从手机继续桌面任务](docs/workbuddy/WB-08-WorkBuddy多端协同完整指南.md)
 9. [写报表脚本，在不同目录并行修改](docs/workbuddy/WB-09-WorkBuddy-Coding-Mode编程模式完整指南.md)
 10. [团队试用前核对账号、费用和权限](docs/workbuddy/WB-10-WorkBuddy企业账号安全与对比完整指南.md)
+11. [整理三场会议，查出改期后谁会撞时间](docs/workbuddy/WB-11-会议与任务交接.md)
 
 ### Grok Bot
 
@@ -100,6 +106,9 @@
 1. [安装和登录，核对失物招领表](docs/grok-bot/GB-01-第一次交办任务.md)
 2. [让两个 Bot 分别排座、复核和交接文件](docs/grok-bot/GB-02-文件交接与复核.md)
 3. [创建、检查和暂停巡检任务](docs/grok-bot/GB-03-例行任务与审批.md)
+4. [在邮件、日历和资料之间核对接待安排](docs/grok-bot/GB-04-跨应用晨报.md)
+5. [核对分批到货，把检查方法保存成技能](docs/grok-bot/GB-05-收货核对与技能.md)
+6. [比较三种语音导览工具的报价，补证后修改分享页](docs/grok-bot/GB-06-竞品调研与页面.md)
 
 ### 豆包工作
 
@@ -108,6 +117,9 @@
 1. [从三条笔记写一份交接单](docs/doubao-work/DW-01-从记录到交接单.md)
 2. [对照两份飞书文档，写一份有出处的回复](docs/doubao-work/DW-02-飞书资料与出处.md)
 3. [核对出席率，把表格做成一页汇报](docs/doubao-work/DW-03-表格与汇报.md)
+4. [做公开调研，追查一条过期的活动信息](docs/doubao-work/DW-04-公开调研与来源.md)
+5. [从改稿意见到幻灯片，检查每一页的数据](docs/doubao-work/DW-05-改稿与幻灯片.md)
+6. [做一张能点的排班页，留出处理冲突的余地](docs/doubao-work/DW-06-互动排班页.md)
 
 ### DeepSeek Harness（DSH）
 
@@ -116,25 +128,47 @@
 1. [启动本机服务，选择模型和工作区](docs/dsh/DS-01-启动与配置.md)
 2. [复核乱序日志，找出仍然失败的任务](docs/dsh/DS-02-文件审查与验证.md)
 3. [看执行轨迹，分清推算结果和实际运行](docs/dsh/DS-03-轨迹与插件.md)
+4. [把排片约束写进计划和目标](docs/dsh/DS-04-计划和目标.md)
+5. [给项目编写一项能发现错漏的校对技能](docs/dsh/DS-05-项目技能和校对.md)
+6. [让多个助手分工，再核对各自的证据](docs/dsh/DS-06-团队与工作流.md)
+7. [设置提醒，检查交接记录和停止条件](docs/dsh/DS-07-定时提醒和交接.md)
+8. [按 GitHub 事件核对两批评审记录](docs/dsh/DS-08-GitHub评审事件.md)
+
+### Google Antigravity
+
+想学编程，可以在[桥下剧场](examples/antigravity-lab/README.md)亲手复现一次选座错误。做运营或产品，可以从第 6、10、11 课开始。练习中的售票和报名资料都是虚构的。
+
+1. [选对 App、编辑器和项目，查清剧场投诉](docs/antigravity/AG-01-选对入口和项目.md)
+2. [批注实施计划，判断该改哪一行](docs/antigravity/AG-02-实施计划与差异审查.md)
+3. [在浏览器和手机宽度下重走选座流程](docs/antigravity/AG-03-浏览器验收.md)
+4. [只改一句提示，给编辑器正确的上下文](docs/antigravity/AG-04-编辑器与上下文.md)
+5. [区分长期规则和可复用技能，找出缺失的流水](docs/antigravity/AG-05-项目规则与技能.md)
+6. [从本地文件到云文档，核实换场通知](docs/antigravity/AG-06-插件与数据来源.md)
+7. [并行调查六次申请，隔离不同修法](docs/antigravity/AG-07-并行调查与工作树.md)
+8. [用 agy 传回结果，由程序核对数字](docs/antigravity/AG-08-命令行与自动检查.md)
+9. [选择本机远控或云端任务，交接未提交的工作](docs/antigravity/AG-09-远程任务与交接.md)
+10. [根据四份材料和报名表，核清候补与空位](docs/antigravity/AG-10-办公数据与调研.md)
+11. [按岗位选题，练习换场原型、观测数据和并发订票](docs/antigravity/AG-11-官方案例实战地图.md)
 
 ## 版本与适用范围
 
-本版为 v5.10，修订于 2026 年 12 月 12 日。需要查找旧版的完整案例时，可以打开 [v5.6 历史目录](https://github.com/KimYx0207/AI-Coding-Guide-Zh/tree/cf095df7d05f74be15c6f72bb35f06f97b81d369/docs)。
+本版为 v5.11，修订于 2026 年 12 月 12 日。需要查找旧版的完整案例时，可以打开 [v5.6 历史目录](https://github.com/KimYx0207/AI-Coding-Guide-Zh/tree/cf095df7d05f74be15c6f72bb35f06f97b81d369/docs)。
 
-六个系列共 47 篇，另有编程练习速查卡和 Claude Code 导航卡。下面列出本次核对的版本或官方说明。安装版本、所在地区和团队设置都可能影响你看到的功能。
+七个系列共 73 篇（含 WorkBuddy 导读和 Antigravity 案例地图），另有编程练习速查卡和 Claude Code 导航卡。下面列出本次核对的版本或官方说明。安装版本、所在地区和团队设置都可能影响你看到的功能。
 
 | 工具 | 本次参考 | 跟练时注意 |
 |---|---|---|
 | Claude Code | [2.1.346](https://github.com/anthropics/claude-code/releases/tag/v2.1.346) | 在终端运行 `claude --version`，再对照所用命令的帮助 |
 | Codex | [桌面版 26.1209、命令行 0.177.3](https://learn.chatgpt.com/docs/changelog) | 桌面版看应用信息，命令行用 `codex --version`，两者的版本号各自独立 |
 | WorkBuddy | [5.12.3、灰度版 5.13.0 和 5.13.1](https://www.workbuddy.cn/docs/workbuddy/Changelog) | 新版从输入框旁的“＋”管理插件。灰度功能只对部分用户开放 |
-| Grok Bot | [入门与桌面端说明](https://docs.grok.com/grok-bot/get-started) | 先核对订阅与云端电脑的文件范围 |
+| Grok Bot | [桌面版 1.11.1](https://grok.com/product/bot/changelog) 和[入门说明](https://docs.grok.com/grok-bot/get-started) | 先核对订阅与云端电脑的文件范围 |
 | 豆包工作 | [个人与企业入口](https://www.feishu.cn/content/article/7677519271848610746) | 飞书组织、账号身份和授权范围会影响可读资料 |
 | DeepSeek Harness | [0.2.2-rc.5](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5) | 本课按指定的开发者预览版本演示，需 Node.js 24.9.0 或更高版本 |
+| Google Antigravity | [App 2.40.0](https://antigravity.google/docs/changelog/) 和[各入口说明](https://antigravity.google/docs/getting-started/) | App、CLI、IDE 和云端环境的能力不同，先核对正在用的入口 |
 
 **停止维护** · [OpenClaw 的 12 篇历史教程](docs/停止维护/README.md) 已单独归档。飞书侧栏原第 03 栏已移到这里，其他栏目保留原编号。文中的安装和安全配置保留了当时的写法，使用前请查阅[上游现行文档](https://docs.openclaw.ai/)。
 
-文中的产品操作图来自相应产品的官方资料，示例数据图按本课材料绘制。官方界面的文字和布局可能随版本变化。第三方产品截图及标识归各自权利人所有。
+文中的产品操作图取自官方资料，练习页面截图和数据图来自本教程的示例。官方界面的文字和布局可能随版本变化。第三方产品截图及标识归各自权利人所有。
 
 ## 关于作者和配套项目
 

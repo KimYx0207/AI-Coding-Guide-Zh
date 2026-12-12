@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>三行数据做一份部门报表</title>
+<style>
+:root { font-family: system-ui, "Microsoft YaHei", sans-serif; color: #152c40; background: #f5f4ee; }
+body { max-width: 66rem; margin: 3rem auto; padding: 0 1.15rem; }
+h1 { line-height: 1.25; font-size: clamp(2rem, 5vw, 3.5rem); letter-spacing: -.045em; margin: .45rem 0; }
+header span { font-size: .88rem; letter-spacing: .16em; color: #235c63; font-weight: 700; }
+main { border-top: 2px solid currentColor; padding-top: 1.6rem; margin: 1.7rem 0; display: grid; gap: 2.6rem; grid-template-columns: 9fr 11fr; }
+section { min-width: 0; }
+p { line-height: 1.75; }
+label, caption { display: block; font-weight: 700; font-size: 1.17rem; text-align: left; }
+caption { display: table-caption; margin: 1.3rem 0 .45rem; }
+textarea { box-sizing: border-box; width: 100%; min-height: 14rem; padding: 1rem; resize: vertical; line-height: 1.8; font-size: 1rem; font-family: ui-monospace, monospace; color: inherit; border: 1px solid #899896; border-radius: .25rem; margin-top: .75rem; }
+textarea[aria-invalid="true"] { border-color: #ac3e22; }
+button { padding: .65rem 1rem; font: inherit; margin: .8rem .5rem 0 0; border: 1px solid #005856; border-radius: .3rem; background: transparent; color: #005856; cursor: pointer; }
+#build { background: #005856; color: white; }
+:focus-visible { outline: 3px solid #246dcc; outline-offset: 3px; }
+#result { padding: 1.05rem 1.3rem; margin: 0; font-size: 1.3rem; font-weight: 700; line-height: 1.4; background: #153c4c; color: #fff; }
+#result.error { background: #903319; }
+table { border-collapse: collapse; width: 100%; text-align: right; font-variant-numeric: tabular-nums; }
+th, td { padding: .7rem .6rem; border-bottom: 1px solid #bfcccd; overflow-wrap: anywhere; }
+th { background: #deebe8; }
+td { background: white; }
+th:first-child, td:first-child { text-align: left; }
+#details td:first-child { white-space: nowrap; }
+.hint { font-size: .91rem; color: #445961; }
+@media (max-width: 740px) {
+ body { margin-top: 1.6rem; }
+ main { grid-template-columns: 1fr; gap: 1.4rem; }
+ textarea { min-height: 9.8rem; padding: .6rem; }
+ th, td { padding: .6rem .25rem; font-size: .89rem; }
+ button { padding: .6rem .75rem; }
+}
+</style>
+</head>
+<body>
+<header>
+<span>部门报表　/　练习版</span>
+<h1>每个部门花了多少钱？</h1>
+<p>把部门明细粘到下面，点“生成报表”。先按原始行号查错，再按日期排列。</p>
+</header>
+<main>
+<section aria-label="原始数据">
+<label for="source">带表头的明细</label>
+<textarea id="source" rows="6" spellcheck="false" aria-describedby="rules">日期,部门,金额
+2026-09-09,运营,200
+2026-09-07,研发,120
+2026-09-08,运营,100</textarea>
+<div>
+<button type="button" id="build">生成报表</button>
+<button type="button" id="reset">恢复示例</button>
+</div>
+<p class="hint" id="rules">每行三列，用英文逗号分隔。金额填非负整数，单位为元。只处理本课的简单格式，部门名中不要包含逗号或引号。</p>
+<p class="hint">数据只在本页计算，刷新后恢复示例。请用练习数据，别粘贴真实账单。</p>
+</section>
+<section aria-label="报表内容">
+<noscript>此示例需要浏览器允许本地脚本。你也可以按课程里的三行明细手动验算。</noscript>
+<p role="status" id="result">等待计算</p>
+<div id="tables" hidden>
+<table>
+<caption>按部门汇总</caption>
+<thead><tr><th scope="col">部门</th><th scope="col">笔数</th><th scope="col">合计（元）</th><th scope="col">平均（元）</th></tr></thead>
+<tbody id="summary"></tbody>
+</table>
+<table>
+<caption>按日期查看</caption>
+<thead><tr><th scope="col">日期</th><th scope="col">部门</th><th scope="col">金额（元）</th><th scope="col">原行号</th></tr></thead>
+<tbody id="details"></tbody>
+</table>
+<p class="hint">表头算第 1 行。平均金额四舍五入，最多保留两位小数。</p>
+</div>
+</section>
+</main>
+<script>
+const source = document.querySelector('#source');
+const result = document.querySelector('#result');
+const tables = document.querySelector('#tables');
+const summary = document.querySelector('#summary');
+const details = document.querySelector('#details');
+function clearReport() {
+  summary.replaceChildren();
+  details.replaceChildren();
+  tables.hidden = true;
+  source.setAttribute('aria-invalid', 'false');
+  result.className = '';
+  result.textContent = '数据已修改，请重新生成报表。';
+}
+function problem(line, message) {
+  result.className = 'error';
+  result.textContent = '第 ' + line + ' 行，' + message;
+  source.setAttribute('aria-invalid', 'true');
+}
+function appendRow(body, values) {
+  const row = body.insertRow();
+  for (const value of values) row.insertCell().textContent = value;
+}
+function build() {
+  clearReport();
+  const lines = source.value.trimEnd().split('\n');
+  if (lines[0].trim() !== '日期,部门,金额') return problem(1, '表头应为“日期,部门,金额”。');
+  if (lines.length === 1) return problem(2, '请在表头下添加明细。');
+  const records = [];
+  let total = 0;
+  for (let i = 1; i < lines.length; i++) {
+    const line = i + 1;
+    const parts = lines[i].split(',').map(v => v.trim());
+    if (parts.length !== 3) return problem(line, '请用英文逗号分成三列。');
+    const [day, team, amount] = parts;
+    const date = new Date(day + 'T00:00:00Z');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== day)
+      return problem(line, '请按 2026-09-07 的格式填写有效日期。');
+    if (!team || team.includes('"')) return problem(line, '请填写不带引号的部门名。');
+    if (!amount) return problem(line, '金额为空。确实没有支出时请填写 0。');
+    if (!/^\d+$/.test(amount)) return problem(line, '金额只能填非负整数。');
+    const money = Number(amount);
+    total += money;
+    if (!Number.isSafeInteger(total)) return problem(line, '金额过大，超出了练习页能准确计算的范围。');
+    records.push({ day, team, money, line });
+  }
+  records.sort((a, b) => a.day.localeCompare(b.day));
+  const groups = new Map();
+  for (const { day, team, money, line } of records) {
+    appendRow(details, [day, team, money, line]);
+    const group = groups.get(team) || { count: 0, sum: 0 };
+    group.count++;
+    group.sum += money;
+    groups.set(team, group);
+  }
+  const average = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2, useGrouping: false });
+  for (const [team, { count, sum }] of groups)
+    appendRow(summary, [team, count, sum, average.format(sum / count)]);
+  result.textContent = records.length + ' 笔支出，共 ' + total + ' 元';
+  tables.hidden = false;
+}
+source.addEventListener('input', clearReport);
+document.querySelector('#build').addEventListener('click', build);
+document.querySelector('#reset').addEventListener('click', () => {
+  source.value = source.defaultValue;
+  build();
+});
+build();
+</script>
+</body>
+</html>

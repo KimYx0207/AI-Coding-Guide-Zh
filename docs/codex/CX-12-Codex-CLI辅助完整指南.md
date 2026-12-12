@@ -116,6 +116,58 @@ console.log('报告内部一致');
 
 `--json` 会向标准输出写入逐行的事件记录（JSONL），不能把整段输出当成最终的一个 JSON 对象。要了解任务经过就读事件，要把最后的答案交给上面的检查脚本就读 `-o` 指定的文件。参见[官方非交互模式说明](https://learn.chatgpt.com/docs/non-interactive-mode)。
 
+## 报告文件还在，怎样判断是不是这一轮的结果
+
+周二的脚本跑得好好的。周三再跑时，终端里出现一次错误，但目录里照样有一份能通过上面检查的 `test-report.json`。如果文件名一直没变，你能排除它是周二留下来的吗？
+
+实际接入时，给每次运行一个新的输出目录，把**过程记录**和**最后答案**分开保存。操作前看 `codex exec --help`。本机帮助列出了 `--json` 和 `-o`，才用对应写法。所有记录都留在获准保存这批资料的位置，工具参数和回复里可能包含项目内容。
+
+- `--json` 提供逐行事件。每行各自是一段 JSON，通常叫 JSONL。可以从中找出某次命令开始、任务结束或失败的时刻。
+- `-o` 指向最后一条消息的文件。让后面的程序读取最终报告时用它。需要约定字段格式，再配合上面的 `--output-schema`。
+
+### 先用三行材料判断能不能交班
+
+下面按[官方事件示例](https://learn.chatgpt.com/docs/non-interactive-mode)保留少数关键字段，省去用量等信息。这是练习数据，文件名叫 `trace.jsonl`。整段保存为三行，不要加方括号或逗号。
+
+```jsonl
+{"type":"turn.started"}
+{"type":"item.completed","item":{"id":"m1","type":"agent_message","text":"四项用例已列出。"}}
+{"type":"turn.failed","error":{"message":"练习用的连接中断"}}
+```
+
+![逐行事件的结尾可以是失败、缺失或完成，只有最后一种情况适合继续核对报告](../../images/codex/12-events.png)
+
+有人看到第二行是 `completed`，就把“已列出”写进周报。注意这一行的主语是 `item`，它说的是一个条目。第三行的 `turn` 指这一轮处理，结果却是失败。给这道单轮练习写一个最小检查，把下面的代码保存为 `inspect-turn.cjs`。
+
+```js
+const fs = require('node:fs');
+const lines = fs.readFileSync(process.argv[2], 'utf8').trim().split(/\r?\n/);
+const events = lines.map(line => JSON.parse(line));
+const starts = events.filter(e => e.type === 'turn.started');
+const ends = events.filter(e => ['turn.completed', 'turn.failed'].includes(e.type));
+if (starts.length !== 1 || ends.length !== 1 || events.at(-1) !== ends[0]) {
+  console.error('缺少完整的单轮记录，先核对原文件');
+  process.exitCode = 2;
+} else if (ends[0].type === 'turn.failed') {
+  console.error('这次执行失败，不能交付旧报告');
+  process.exitCode = 1;
+} else {
+  console.log('这轮记录已结束，可以继续核对本轮报告');
+}
+```
+
+先运行 `node inspect-turn.cjs trace.jsonl`，再依次做两个副本。每次只换命令末尾的文件名。
+
+| 材料 | 最后一行 | 应看到什么 |
+|---|---|---|
+| `trace.jsonl` | 原来的 `turn.failed` | 退出 1。本轮失败，暂停交付。 |
+| `cut.jsonl` | 删除第三行，停在 `item.completed` | 退出 2。记录截断或尚未结束。 |
+| `done.jsonl` | 把原第三行整体改成 `{"type":"turn.completed"}` | 退出 0。可以继续查报告内容。 |
+
+这个小程序只识别本题的一轮材料，要求最后一行就是结束事件。遇到多轮对话、末尾另有事件或损坏的 JSON，不要把它当通用解析器。实际自动流程要按所用版本的事件格式处理，并同时记录命令的真实退出码。
+
+最后问自己一个问题。`done.jsonl` 退出 0，目录里却只有周二的报告，现在能发周三的周报了吗？仍然不能。先找到这次命令指定的新输出文件，确认本轮确实生成了它，再核对格式和用例。如果新文件不存在，保留本轮错误，把旧文件标成上一次结果。读者最怕看到的是一份写着“今天检查通过”的旧报告。
+
 ## 查改动、找任务、恢复对话
 
 ```bash

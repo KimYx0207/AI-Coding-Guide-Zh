@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>码头收声 · 章节校对</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="chapters.js" defer></script>
+  <script src="view.js" defer></script>
+</head>
+<body>
+  <main>
+    <header><b>沿岸录音室</b><span>声音手记　/　章节校对</span></header>
+    <div class="workspace">
+      <section class="player" aria-labelledby="episode">
+        <p class="eyebrow">第 07 集　·　实地录音</p>
+        <h1 id="episode">码头收声</h1>
+        <div class="track" aria-hidden="true"><div class="wave"></div><div class="needle"></div></div>
+        <div class="scale"><span>00:00</span><span id="duration"></span></div>
+        <form>
+          <label for="stamp">想核对哪个时刻？</label>
+          <div class="row">
+            <input id="stamp" aria-describedby="hint" value="00:59" autocomplete="off" spellcheck="false">
+            <button class="locate" type="submit">定位章节</button>
+          </div>
+          <p id="hint">输入总秒数或分:秒，例如 60 或 01:00。</p>
+        </form>
+        <div class="result" role="status" aria-atomic="true">
+          <b id="chapter"></b><p id="detail"></p>
+        </div>
+      </section>
+      <section class="contents" aria-labelledby="contents">
+        <h2 id="contents">章节起点</h2>
+        <p>点选任一章节，核对它的第一秒。</p>
+        <ol></ol>
+      </section>
+    </div>
+    <footer>本页只校对章节时间，不包含音频。波形为示意图。</footer>
+  </main>
+</body>
+</html>

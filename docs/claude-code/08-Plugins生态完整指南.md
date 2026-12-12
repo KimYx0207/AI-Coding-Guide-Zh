@@ -178,6 +178,35 @@ claude plugin test
 
 本次把上面的四份文件放进独立练习目录，用 Claude Code 2.1.311 运行了离线检查。`claude plugin validate` 通过，另有一条面向目录上架的 `ICON_MISSING` 缺少图标警告。`claude plugin test` 的结果为 1 项通过、0 项失败。没有连接模型或上架插件，下面的真实界面和热重载效果仍需在交互会话里观察。
 
+### 如果每看一次数字，它就偷偷加一次呢
+
+上一条测试调用了两次工具，最后只看一次计数。要是查看次数的命令在回答后又给数字加了 1，那次回答仍然完全正确。等你第二次查看，数字才会变。
+
+按照[官方离线测试方法](https://code.claude.com/docs/en/plugins/mods/test)，在插件里的 `tests` 目录另建 `read-count.test.ts`。保留原来的 `counter.test.ts`，这样可以对比同一个错误能被哪条测试找出来。
+
+```typescript
+import { expect, test } from 'claude-code/testing'
+
+test('查看数字不应改变数字，读一次文件只增加一次', async ($, on) => {
+  on('tool.call', () => ({ result: '练习返回值' }))
+  const count = async () => {
+    const reply = await $.command.run({ command: 'count-tools', args: '' })
+    return reply.text
+  }
+  expect(await count()).toBe('本次加载以来，工具调用次数：0')
+  expect(await count()).toBe('本次加载以来，工具调用次数：0')
+  await $.tool.call({ tool: 'Read', file_path: 'README.md' })
+  expect(await count()).toBe('本次加载以来，工具调用次数：1')
+  expect(await count()).toBe('本次加载以来，工具调用次数：1')
+})
+```
+
+仍在 `guide-tool-counter` 目录运行 `claude plugin test`。第二份测试从零开始。它先查两次，再模拟一次 Read，最后又查两次。四个读数依次应为 `0、0、1、1`。
+
+在练习副本里做一次对照。只在 `register.js` 中找到处理 `command.run` 的返回语句，把行末的 `+ toolCount` 暂时改成 `+ toolCount++`。这个写法先用当前的数拼出回答，再把变量加一。别改处理 `tool.call` 的那一行。
+
+再运行一次。原来那条测试仍会通过，新测试第二次查询却会看到 1，预期是 0。恢复原来的返回语句，确保两项都通过，再继续下一节。若输出显示 `timed out`，那次没有得到能比较的数字。等电脑空闲后再重试这组离线测试，别把超时算成发现了计数错误。
+
 ### 打开终端观察结果
 
 上一步已经进入插件目录。返回它的上一级，再启动会话。

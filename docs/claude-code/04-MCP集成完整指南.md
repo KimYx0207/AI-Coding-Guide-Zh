@@ -72,7 +72,7 @@
 
 ## 路线二，在本机写一个问候工具
 
-连接建立后，客户端先发出 `tools/list` 请求，服务器返回工具名称和参数格式。接着，客户端用 `tools/call` 指定 `hello_world`，传入名字“小林”。服务器检查参数，返回问候语。底层消息遵循 JSON-RPC（一种用 JSON 表达请求和响应的约定）。MCP 还可以提供资源和提示词，这次只声明工具。
+客户端与服务器先完成初始化，确认双方支持的功能。随后客户端发出 `tools/list` 请求，服务器返回工具名称和参数格式。接着，客户端用 `tools/call` 指定 `hello_world`，传入名字“小林”。服务器检查参数，返回问候语。底层消息遵循 JSON-RPC（一种用 JSON 表达请求和响应的约定）。MCP 还可以提供资源和提示词，这次只声明工具。
 
 ![客户端先列出工具，再把名字传给 hello_world，服务器返回问候语](../../images/claude-code/04-mcp.png)
 
@@ -128,6 +128,48 @@ claude mcp add --transport stdio --scope local course-hello -- node "/绝对路�
 ```
 
 在同一个目录启动 Claude Code，用 `/mcp` 确认能看到 `hello_world`，然后要求它用这个工具向“小林”问好。检查返回值是否为“你好，小林！”。再让它传入三个空格，观察工具是否报告“请提供非空的名字”。若模型先替你纠正了输入，就没有测到这个分支，可用 [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector) 直接传参数验证。
+
+### 不经过模型，直接检查工具到底收到了什么
+
+刚才那三个空格很容易在对话里被改成“小林”。要验证服务器本身的行为，可以用已经安装的 [MCP TypeScript SDK v1 客户端](https://github.com/modelcontextprotocol/typescript-sdk/blob/v1.x/docs/client.md)，从同一目录直接启动 `hello.mjs`。整个过程不依赖 GitHub、Claude 账号或模型调用。
+
+在 `hello.mjs` 旁新建 `check-hello.mjs`。脚本先问服务器提供哪些工具，再用同一条连接送两种名字。
+
+```javascript
+import assert from 'node:assert/strict';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+
+const client = new Client({ name: 'course-check', version: '1.0.0' });
+const transport = new StdioClientTransport({
+  command: process.execPath,
+  args: ['hello.mjs']
+});
+
+try {
+  await client.connect(transport);
+  const { tools } = await client.listTools();
+  assert.deepEqual(tools.map(tool => tool.name), ['hello_world']);
+
+  const greet = name => client.callTool({ name: 'hello_world', arguments: { name } });
+  const ok = await greet(' 小林 ');
+  assert.ok(!ok.isError);
+  assert.equal(ok.content[0].text, '你好，小林！');
+
+  const bad = await greet('   ');
+  assert.equal(bad.isError, true);
+  assert.equal(bad.content[0].text, '请提供非空的名字');
+  console.log('hello checks passed');
+} finally {
+  await client.close();
+}
+```
+
+从这两个文件所在的目录运行 `node check-hello.mjs`。看到 `hello checks passed`，就知道服务器公布了正确的工具名，能去掉名字两边的空格，也能把纯空格标成错误。`finally` 会在检查结束或断言失败后关闭连接。
+
+为什么要故意送三个空格？工具说明里的 `minLength: 1` 只问长度够不够。三个空格也有长度，只有把首尾空白去掉，才知道姓名实际上是空的。可以在练习副本里把判断中的 `!name.trim()` 暂时换成 `!name`，其他地方不动。正常姓名仍会通过，第二次调用却收不到预期的错误标记。恢复原判断，再跑一次检查。
+
+要是连第一条断言都没走到，先看报错。找不到 SDK 就检查安装依赖时所在的目录。找不到 `hello.mjs` 就检查启动位置。如果脚本通过，Claude 里却没有这个工具，回到 `/mcp` 核对注册的路径。这个脚本直接启动了当前目录下的服务，无法证明会话也指向同一份文件。
 
 手动执行 `node hello.mjs` 时，程序会等待标准输入。终端安静是正常情况。排错日志用 `console.error` 写入标准错误，别用 `console.log` 把普通文字混进协议消息。练习完成后，可用 `claude mcp remove --scope local course-hello` 取消注册。
 

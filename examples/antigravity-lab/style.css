@@ -1,0 +1,39 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #f7f5ef; color: #142f31; font: 16px/1.55 system-ui, "Microsoft YaHei", sans-serif; }
+main { width: min(960px, 92%); margin: auto; }
+header, .toolbar, .brand, .buttons { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+header { padding: 23px 0; }
+.brand { font-weight: 750; letter-spacing: .1em; font-size: 19px; }
+.mark { background: #124f49; color: #fff; padding: 3px 7px; border-radius: 8px; }
+.demo, footer, .room, .id { color: #516965; font-size: 14px; }
+.demo { border: 1px solid #abbcb1; border-radius: 22px; padding: 4px 12px; }
+.hero { position: relative; overflow: hidden; border-radius: 20px; background: #104c48; color: white; padding: 36px; }
+.hero svg { position: absolute; width: 32%; bottom: 0; right: 0; }
+.hero p { max-width: 67%; margin: 0; }
+.hero p:first-child { color: #f9d18b; font-weight: bold; }
+h1 { font-size: clamp(1.6rem, 4vw, 2.7rem); margin: 8px 0 12px; }
+h2 { font-size: 22px; margin: 25px 0 15px; }
+h3 { font-size: 20px; margin: 0; }
+form { display: grid; gap: 14px; align-items: center; grid-template-columns: 16% 1fr 18% auto; background: #fff; border: 1px solid #d9e1dc; border-radius: 14px; padding: 18px 25px; margin-bottom: 10px; }
+form[hidden] { display: none; }
+.slot, .details { display: grid; }
+time { font-size: 21px; font-variant-numeric: tabular-nums; font-weight: 700; }
+strong { color: #087063; }
+select, button { border: 1px solid #9bb5ae; padding: 9px 13px; background: white; color: inherit; font: inherit; min-height: 46px; border-radius: 10px; }
+button { min-width: 90px; border-color: #126458; color: #fff; background: #126458; cursor: pointer; }
+button:hover:not(:disabled) { background: #084139; }
+button:disabled, select:disabled { background: #edf0ee; border-color: #d5ded9; color: #596562; cursor: default; opacity: 1; }
+[data-sold-out="true"] strong { color: #5c6b69; }
+input { width: 18px; height: 18px; vertical-align: middle; accent-color: #126458; }
+:focus-visible { outline: solid 3px #c15317; outline-offset: 3px; }
+#message, #empty { margin: 16px 0; padding: 15px 19px; color: #174d48; background: #dfeee6; border-radius: 12px; }
+footer { padding: 6px 0 30px; }
+@media (max-width: 720px) {
+  .hero { padding: 22px; }
+  .hero p { max-width: 100%; }
+  .hero svg { display: none; }
+  form { grid-template-columns: minmax(75px, 1fr) 2fr; padding: 15px; gap: 12px; }
+  .buttons { justify-content: end; flex-wrap: wrap; }
+  select, button { padding: 8px; min-width: 69px; }
+  h3, time { font-size: 18px; }
+}

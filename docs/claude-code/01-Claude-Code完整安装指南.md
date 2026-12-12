@@ -60,6 +60,39 @@ claude doctor
 
 若列出多个位置，先确认哪个是正在使用的版本。想切换到原生安装，可以先让新路径生效，确认老项目能打开，再用原来的包管理器卸载旧副本。保留用户配置和历史记录，详见[卸载说明](https://code.claude.com/docs/en/setup#uninstall-claude-code)。
 
+### 在外面的终端已更新，编辑器里为什么还是旧版
+
+不要急着再装一次。电脑里的终端和编辑器自带的终端，有可能在运行不同位置的程序。下面这组检查只查路径和版本，不需要发送模型请求。
+
+在两个窗口各执行一次。Windows 的 PowerShell 用这三行。
+
+```powershell
+Get-Location
+Get-Command claude -All | Select-Object CommandType, Source
+claude --version
+```
+
+macOS、Linux 或 WSL 的 Bash、Zsh 用下面三行。
+
+```bash
+pwd
+type -a claude
+claude --version
+```
+
+下面是一个模拟报修单。两边都能启动，所以同事以为更新失败了。
+
+| 窗口 | 当前目录 | 排在前面的命令 | 显示版本 |
+|---|---|---|---|
+| 新开的 PowerShell | `D:\demo` | 用户目录下的 `.local\bin\claude.exe` | 2.1.346 |
+| 编辑器内的 PowerShell | `D:\demo` | npm 目录下的 `claude.ps1` | 2.1.311 |
+
+如果你用官方原生脚本安装过，且上一步已确认程序确实在常见位置，可以在编辑器终端里直接指定它。PowerShell 用 `& "$HOME\.local\bin\claude.exe" --version`，Bash 或 Zsh 用 `"$HOME/.local/bin/claude" --version`。这次不需要改系统设置。
+
+在上面的报修单里，直接指定路径能看到 2.1.346，普通命令却还显示 2.1.311。现在知道新程序已经在磁盘上了。先把编辑器的窗口全部退出，重新打开，再查一次。若第一项仍指向 npm，回到上一节检查搜索顺序。若第一项是函数或别名，则要查终端启动时加载的配置。
+
+换个条件试试。两个窗口的版本和程序位置都一样，但一个在 `D:\demo`，另一个在 `D:\demo-old`。这时去改 PATH，解决不了读到旧项目的问题。先在编辑器打开正确的目录，再做下面的文件验证。遇到安装位置与示例不同的情况，参考[官方安装排查](https://code.claude.com/docs/en/troubleshoot-install)，以自己机器的输出为准。
+
 ## 登录与验证
 
 **用个人或团队账号学习**，先准备已开通 Claude Code 的账号。在项目目录打开终端，运行 `claude`，按提示选择登录方式，在浏览器核对账号和组织后授权。回到终端，只有确认目录来源和内容可信时才接受信任提示。第一次可以选一个自己新建的文件夹。

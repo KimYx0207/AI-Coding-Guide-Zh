@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>桥下剧场 · 周六选座练习</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand"><span class="mark" aria-hidden="true">桥</span> 桥下剧场</div>
+      <span class="demo">本地练习</span>
+    </header>
+    <section class="hero">
+      <p>12 月 19 日 &nbsp; / &nbsp; 周六</p>
+      <h1>周末，来看一场戏。</h1>
+      <p>同一场每次可选 1 至 4 张。刷新页面后，所有选座都会重置。</p>
+      <svg viewBox="0 0 320 190" aria-hidden="true">
+        <circle cx="227" cy="66" r="43" fill="#f8c25d"/>
+        <path fill="#57bca8" d="M0 155 Q80 112 160 155 T320 155V190H0Z"/>
+        <path fill="none" stroke="#fff5e4" stroke-width="12" d="M32 157a66 66 0 0 1 132 0m0 0a66 66 0 0 1 132 0M8 89H318"/>
+        <path fill="#d4f0d7" d="M0 182 Q80 149 160 182 T320 182V190H0Z"/>
+      </svg>
+    </section>
+    <div class="toolbar">
+      <h2>当天场次</h2>
+      <label><input type="checkbox" id="available"> 只看有票</label>
+    </div>
+    <div id="shows"></div>
+    <p id="empty" hidden>当天已满座。取消“只看有票”可以查看全部场次。</p>
+    <p id="message" role="status">请选择场次和张数。这里不会生成真实订单。</p>
+    <footer>票务演练 &nbsp; / &nbsp; 无需登录，不收取费用</footer>
+  </main>
+  <template id="show">
+    <form>
+      <div class="slot"><time></time><span class="id"></span></div>
+      <div class="details"><h3></h3><span class="room"></span></div>
+      <strong></strong>
+      <div class="buttons"><select name="quantity">
+        <option value="1">1 张</option><option value="2">2 张</option>
+        <option value="3">3 张</option><option value="4">4 张</option>
+      </select><button type="submit">选座</button></div>
+    </form>
+  </template>
+</body>
+</html>
