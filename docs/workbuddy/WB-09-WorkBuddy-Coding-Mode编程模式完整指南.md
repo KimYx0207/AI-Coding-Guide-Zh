@@ -49,7 +49,9 @@
 
 ## 3. 在两个目录分别改代码和使用说明
 
-Git 用提交记录项目的一个版本。Worktree（工作树）让同一个仓库在多个目录里分别工作。下面的练习需要电脑上已安装 Git 和 Python，命令以 Windows 上的 PowerShell 为例。请另建空目录，以免和刚才的 `report.py` 混在一起。
+请用本地 WorkBuddy 桌面端做这一节。云端 WorkBuddy 和 WorkBuddy Code 暂不支持工作树任务。如果你用的是这两个入口，可以先做前面的报表练习。
+
+Git 用一次提交记录项目当时的状态。工作树（Worktree）让你在同一个仓库的不同目录里分别修改代码和说明。先确认电脑上已有 Git 和 Python。下面用 Windows 的 PowerShell 演示。
 
 ### 3.1 准备一个有初始提交的练习仓库
 
