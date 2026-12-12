@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>灯塔弹珠台 · 海岸实验室</title>
+<link rel="stylesheet" href="panel.css">
+<style>
+  #board { max-width:420px; margin:auto; }
+  #picks button { flex:1; }
+  #picks { margin-bottom:16px; }
+  #state { font-weight:600; color:#126344; }
+  #state.lost { color:#953d00; }
+  #frame { font: .85rem/1.5 ui-monospace,monospace; }
+  @media(max-width:735px) { #board { width:min(100%, 28vh, 300px); } }
+</style>
+<header><b>海岸实验室　/　02</b><small id="state" role="status">正在连接本机弹珠台…</small></header>
+<main>
+  <figure><canvas id="board" width="660" height="924" aria-label="弹珠越过虚线前可猜左、中、右。结果在下方用文字显示。"></canvas></figure>
+  <aside>
+    <div class="kicker">LIVE　/　共用球台</div>
+    <h1>这一颗会落在哪？</h1>
+    <p>每轮只能选一次。过了橙色虚线就得等下一轮。再开一页也能看到同一颗弹珠，两页各算自己的成绩。</p>
+    <div class="bar"><span id="round">等待开局</span><span id="tally">猜中 0 / 0</span></div>
+    <nav id="picks" aria-label="选择本轮落点">
+      <button type="button" disabled>左</button>
+      <button type="button" disabled>中</button>
+      <button type="button" disabled>右</button>
+    </nav>
+    <p id="notice" class="signal" role="status">还没有收到本轮的记录。</p>
+    <div class="bar"><button id="reconnect">断开画面</button><span id="frame"></span></div>
+    <small>断开只暂停本页接收。如果整段结算都错过了，这一轮不记入成绩。刷新会清空个人成绩。</small>
+  </aside>
+</main>
+<footer><span>仅用虚构数据练习实时连接，不涉及金额和交易。</span><span>AG-13　/　每秒 120 个物理步</span></footer>
+<script src="bounce.js"></script>
+<script>
+  const el = id => document.getElementById(id);
+  const ctx = el('board').getContext('2d');
+  ctx.scale(2, 2);
+  const buttons = Array.from(document.querySelectorAll('#picks button'));
+  const labels = ['左','中','右'];
+  const score = makeScore();
+  const trail = [];
+  let stream = null;
+  let connected = false;
+  function circle(x, y, r, fill) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+  function draw(f) {
+    const g = ctx.createLinearGradient(0, 0, 0, 460);
+    g.addColorStop(0, '#092338'); g.addColorStop(1, '#0a5153');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, width, 462);
+    ctx.strokeStyle = '#ffa572'; ctx.setLineDash([5,5]);
+    ctx.beginPath(); ctx.moveTo(0, deadline); ctx.lineTo(width, deadline); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffc199'; ctx.fillText('截止', 12, deadline - 9);
+    for (const peg of pegs) {
+      circle(peg.x,peg.y+2,pegRadius+1,'#062a3b');
+      circle(peg.x,peg.y,pegRadius,'#8dcfc3');
+      circle(peg.x-1,peg.y-2,2,'#d1f8dd');
+    }
+    for (let n = 0; n < 3; n++) {
+      ctx.fillStyle = f.lane === n ? '#ffb567' : score.pick === n ? '#96dfc3' : '#1a4258';
+      ctx.fillRect(n*110+1, height, 108, 42);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = f.lane===n || score.pick===n ? '#08283e' : '#f6f3df';
+      ctx.fillText(labels[n], n*110+55, 446);
+    }
+    trail.forEach(({x,y},n) => circle(x,y,n*0.65,'rgba(255,184,101,'+(n*0.04)+')'));
+    circle(f.x,f.y,radius,'#ff984e');
+    circle(f.x-2,f.y-2,5,'#ffe8a0');
+  }
+  function update() {
+    const f = score.frame;
+    const unlocked = connected && f && canPredict(f) && score.pick === null;
+    buttons.forEach((b, i) => {
+      b.disabled = !unlocked;
+      b.setAttribute('aria-pressed', String(i === score.pick));
+    });
+    if (!f) return;
+    el('round').textContent = '第 ' + f.round + ' 轮';
+    el('frame').textContent = '步 ' + f.tick + ' · 碰撞 ' + f.bounces;
+    el('tally').textContent = '猜中 ' + score.correct + ' / ' + score.attempts;
+    let note = '还没过线，可以选一个落点。';
+    if (f.lane !== null) {
+      note = '落在' + ['左侧','中间','右侧'][f.lane] + '。' + (score.pick === null ? '本轮没选。' : score.pick === f.lane ? '猜中了！' : '这次没猜中。');
+    } else if (score.pick !== null) note = '已选“' + labels[score.pick] + '”，等球落下。';
+    else if (!unlocked) note = '本轮已过截止线，请等下一轮。';
+    if (!connected) note = '断开期间，本机的弹珠还在继续滚动。';
+    if (el('notice').textContent !== note) el('notice').textContent = note;
+    draw(f);
+  }
+  function status(up, text) {
+    connected = up;
+    el('state').textContent = text;
+    el('state').classList.toggle('lost', !up);
+    el('reconnect').textContent = stream ? '断开画面' : '重新连接';
+    update();
+  }
+  function connect() {
+    stream = new EventSource('/events');
+    status(false,'正在连接…');
+    stream.onmessage = event => {
+      const frame = JSON.parse(event.data);
+      if (!connected || score.frame?.round !== frame.round) trail.length = 0;
+      if (receive(score, frame)) {
+        trail.push({ x:frame.x, y:frame.y });
+        if (trail.length>10) trail.shift();
+      }
+      if (!connected) status(true,'已连接 · 本机实时画面');
+      else update();
+    };
+    stream.onerror = () => status(false,'连接中断，正在重试…');
+  }
+  el('reconnect').onclick = () => {
+    if (!stream) return connect();
+    stream.close();
+    stream = null;
+    status(false,'本页已断开');
+  };
+  buttons.forEach((button,i) => { button.onclick = () => { if (connected && predict(score, i)) update(); }; });
+  if (location.protocol === 'file:') {
+    el('reconnect').disabled = true;
+    status(false,'请先运行 server.cjs，再打开终端给出的地址。');
+  }
+  else connect();
+</script>
+</html>

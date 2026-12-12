@@ -1,0 +1,4 @@
+{"type":"session","sessionId":"session-demo","cwd":"/exercise"}
+{"type":"status","phase":"turn_start","turn":1}
+{"type":"text","text":"K01,K02,K04"}
+{"type":"final","sessionId":"session-demo","reason":{"kind":"completed"},"text":"K01,K02,K04"}

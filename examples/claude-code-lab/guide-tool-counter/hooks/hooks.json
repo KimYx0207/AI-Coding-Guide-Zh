@@ -1,0 +1,4 @@
+{
+  "description": "工具计数练习的函数入口",
+  "modules": ["./register.js"]
+}

@@ -1,0 +1,7 @@
+[
+  {"key":"T01","ids":["L03"],"source":"notes.md","actions":[]},
+  {"key":"T02","ids":["L02","L03","L04"],"source":"new.json","actions":[]},
+  {"key":"T03","ids":[],"source":"conflict.json","actions":[]},
+  {"key":"T04","ids":["L02","L03","L04"],"source":"old.json","actions":[]},
+  {"key":"T05","ids":["L02","L03","L04"],"source":"new.json","actions":[]}
+]

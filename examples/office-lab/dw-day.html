@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>布展日的三次交接 · 今日看板练习</title>
+  <link rel="stylesheet" href="dw-lab.css">
+  <style>
+    h2 {font-size:1.05rem;margin:.8em 0 .3em}
+    #stats {margin-left:auto;align-self:center;font-variant-numeric:tabular-nums}
+    #first {font-size:1.25rem;margin:.3rem 0}
+    .notice p:last-child,ul{font-weight:400;margin-bottom:0}
+    ul {margin-top:0;padding-left:1.3em}
+    .log {border-left:2px solid #82b4a5;margin:.5em 0 0 .3em;padding-left:1em;list-style:none}
+    .log li {position:relative;padding:4px 0}
+    .log li::before{content:'';position:absolute;left:-1.29em;top:.83em;border-radius:50%;width:8px;height:8px;background:#056c60}
+    time{font-variant-numeric:tabular-nums;color:#14685f;margin-right:.75em;font-weight:bold}
+  </style>
+</head>
+<body>
+<header><b>小幅版画展　/　布展日</b><span>虚构练习 · 当地时间</span></header>
+<h1>接下来轮到我做什么？</h1>
+<p>把时间拨到今天的另一个时段，看看上一条消息还算不算数。</p>
+<main>
+  <section>
+    <label>查看时刻<select id="at"><option value="0900">09:00　开工</option><option value="1100">11:00　午前</option><option value="1730">17:30　收工</option></select></label>
+    <strong id="stats"></strong>
+  </section>
+  <div id="open" class="notice" role="status">
+    <p id="first"></p>
+    <p id="action"></p>
+  </div>
+  <h2>暂时不用跟进</h2>
+  <ul id="done"></ul>
+  <h2>此刻能看到的原始记录</h2>
+  <ul class="log" id="log"></ul>
+</main>
+<footer>仅在本机切换样例，不访问日历或聊天记录，不发送消息。时刻向前拨时，只显示当时已经收到的消息。</footer>
+<script>
+  const events = [
+    ['08:20','场地','场务问今天能否提前到 10:00 进场，请在 09:30 前答复。','请答复场地','先看签批单，确认可入场的最早时间。'],
+    ['08:32','复印','展签已复印，阿图已经领取。','已交接'],
+    ['08:55','清单','请在 15:00 前把 12 幅作品的清单交给场务，等对方确认收齐。','交付清单','核实作品件数，等对方确认收到，才能结单。'],
+    ['09:12','场地','场务撤回提前进场的请求，仍按原约定 11:30 进场。','已取消提前进场'],
+    ['14:40','清单','清单已交，场务尚未确认，约定明早 09:00 前给回执。','等待回执','明早 09:00 查场务的回复。不要重复交清单。']
+  ];
+  const at = document.getElementById('at');
+  const out = id => document.getElementById(id);
+  function draw() {
+    const latest = new Map();
+    out('log').replaceChildren();
+    for (const row of events) {
+      const [clock, subject, note] = row;
+      if (clock.replace(':','') > at.value) continue;
+      latest.set(subject, row);
+      const item = document.createElement('li');
+      const time = document.createElement('time');
+      time.textContent = clock;
+      item.append(time,note);
+      out('log').append(item);
+    }
+    const tasks = [...latest.values()];
+    const pending = tasks.filter(row => row[4]);
+    const [first, ...others] = pending;
+    out('first').textContent = first[3];
+    out('action').textContent = [first[4], ...others.map(row => '稍后还要处理：' + row[3] + '。')].join(' ');
+    out('stats').textContent = '无需再跟进　' + (tasks.length - pending.length) + ' / ' + tasks.length;
+    out('done').replaceChildren();
+    for (const [time,subject,,result,action] of tasks) {
+      if (action) continue;
+      const line = document.createElement('li');
+      line.textContent = subject + ' · ' + result + '（' + time + '）';
+      out('done').append(line);
+    }
+  }
+  at.addEventListener('change', draw);
+  draw();
+</script>
+</body>
+</html>

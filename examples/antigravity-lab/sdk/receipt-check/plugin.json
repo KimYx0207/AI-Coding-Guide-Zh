@@ -1,0 +1,7 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "receipt-check",
+  "displayName": "器材回执核对",
+  "version": "1.0.0",
+  "description": "检查虚构练习表中的重复回执与同号冲突。只报告结果，不修改文件。"
+}

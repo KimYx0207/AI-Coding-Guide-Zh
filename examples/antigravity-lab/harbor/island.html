@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>星屿点灯 · 海岸实验室</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="panel.css">
+<style>
+  #helm { display:grid; grid-template-columns:repeat(3, 56px); gap:5px; }
+  #helm button { padding:0; touch-action:manipulation; font-size:20px; }
+  #helm button:first-child { grid-column:2; }
+  #helm button:nth-child(2) { grid-column:1; }
+  .helm-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:16px; }
+  #scene { touch-action:pan-y; }
+  #lights { font-size: .94rem; margin-bottom: 14px; }
+  #lights span { margin-right: 1em; }
+  #lights .on { color:#006046; font-weight:bold; }
+  details { font-size:.88rem; margin-top:10px; }
+  summary { cursor:pointer; color:var(--teal); }
+  @media(max-width:735px) {
+    main {gap:12px}
+    h1 {margin:.2em 0}
+    .description {margin-bottom:8px}
+    #scene {max-height:45vh; width:auto; max-width:100%; margin:auto}
+    #lights,.bar,.signal {margin-bottom:8px}
+    .kicker {display:none}
+    #helm {grid-template-columns:repeat(3, 48px)}
+  }
+</style>
+<header><b>海岸实验室　/　01</b><small>南风湾　·　七行七列航图</small></header>
+<main>
+  <figure>
+    <canvas id="scene" width="1360" height="1360" role="img" aria-label="北在上，东在右。小船从 B6 出发，先收集三盏灯，再到右上角的灯塔。" aria-describedby="map"></canvas>
+  </figure>
+  <aside>
+    <div class="kicker">LIGHTHOUSE　/　归航</div>
+    <h1>把灯光带回海湾</h1>
+    <p class="description">开船经过三座浮标，把灯点亮，再靠近右上角的灯塔。碰到岩岛，绕过去就好。</p>
+    <div class="bar"><span id="position"></span><span id="count"></span><span id="steps"></span></div>
+    <div id="lights"></div>
+    <p id="message" role="status" class="signal"></p>
+    <div class="helm-row">
+      <nav id="helm" aria-label="航向">
+        <button data-key="U" aria-label="向北">↑</button>
+        <button data-key="L" aria-label="向西">←</button>
+        <button data-key="D" aria-label="向南">↓</button>
+        <button data-key="R" aria-label="向东">→</button>
+      </nav>
+      <button id="reset" class="primary">重新出航</button>
+    </div>
+    <small>按方向键或点箭头，每次移动一格。重复经过同一座浮标不加分。</small>
+    <details><summary>查看文字航图</summary><div id="map"></div></details>
+  </aside>
+</main>
+<footer><span>灯塔在 G1　/　北向上，坐标从左上角开始</span><span>AG-12　·　离线练习</span></footer>
+<script src="island.js"></script>
+<script src="scene.js"></script>
+</html>

@@ -1,0 +1,44 @@
+:root {
+  color-scheme: light;
+  font: 17px/1.65 'Microsoft YaHei', system-ui, sans-serif;
+  background: #f4efe3;
+  color: #163a43;
+  --teal: #056360;
+  --ink: #143441;
+  --muted: #496168;
+}
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 1130px; padding: 24px 4vw; }
+header,footer,.bar,nav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+header,footer,.bar { justify-content: space-between; }
+header { padding-bottom: 16px; border-bottom: 1px solid #b5c1b5; }
+header b { font-size: .92rem; letter-spacing: .12em; }
+header small { color: var(--muted); }
+main { display:grid; grid-template-columns: 1.45fr 1fr; gap:clamp(18px,4vw,54px); align-items:center; padding: 30px 0; }
+aside { min-width: 0; }
+h1,h2,p { margin: 0; }
+h1 { font-size: clamp(1.8rem,3.1vw,2.65rem); line-height:1.17; letter-spacing:-.035em; margin:.32em 0 .45em; }
+h2 { font-size: 1rem; }
+label { display:block; }
+p { margin-bottom: .85rem; }
+small,footer { color: var(--muted); font-size: .86rem; }
+.kicker { color:var(--teal); font:bold .9rem/1.25 ui-monospace,monospace; letter-spacing:.09em; }
+canvas { width:100%; display:block; border-radius:20px; }
+figure { margin:0; }
+.signal { background:#d6eae2; color:#0f494d; padding:12px 14px; min-height:55px; border-radius:8px; }
+.bar { font-variant-numeric: tabular-nums; color:var(--teal); font-weight:bold; margin-bottom:1em; gap:6px; }
+button,select { font:inherit; padding:7px 15px; border-radius:9px; border:1.5px solid #456d69; background:transparent; color:var(--ink); cursor:pointer; min-height:44px; }
+button:hover,button[aria-pressed=true],.primary { background:var(--teal); color:white; }
+button:disabled { cursor:default; color:#496466; background:#e5e4d8; border-color:#b3b6aa; }
+button:disabled[aria-pressed=true] { background:#163a43; color:white; }
+:focus-visible { outline:3px solid #df6609; outline-offset:4px; }
+footer { border-top:1px solid #b5c1b5; padding-top:14px; }
+@media(max-width:735px) {
+  :root{ font-size:15px; }
+  body{ max-width:560px; padding:14px; }
+  main{ grid-template-columns:1fr; gap:16px; padding:16px 0; }
+  header{ gap:3px; padding-bottom:10px; }
+  nav{ gap:8px; }
+  button{ padding:6px 11px; }
+  .signal{ min-height:48px; }
+}

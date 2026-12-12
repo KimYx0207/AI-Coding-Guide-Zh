@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>短片样本比较</title>
+<link rel="stylesheet" href="dw-lab.css">
+<style>.chart{display:grid;grid-template-columns:minmax(0,1fr) 4.5em;align-items:center;gap:3px 12px;border-bottom:1px solid #ccdcd5;padding:14px 0}.bar{grid-column:1;background:#e8efec;height:12px;border-radius:3px}.bar div{height:100%;background:#148275;border-radius:3px}.chart small{color:#5c6c66}.chart strong{text-align:right;font-size:1.14rem}.muted .bar div{background:#939f9d}.muted{color:#5c6c66}#best{font-size:1.2rem}</style>
+</head>
+<body>
+<header><b>岸线修补社　/　短片选题会</b><span>DW-10　虚构数据</span></header>
+<h1>下一条短片，先试哪个开头？</h1>
+<p>三条短片都长 18 秒。按播放量筛选后，再比较同一项指标。</p>
+<main>
+<section>
+<label>最低播放量<select><option value="500">500 次</option><option value="100">100 次</option></select></label>
+<button aria-pressed="true">完播率</button><button aria-pressed="false">收藏率</button>
+</section>
+<div id="cards"></div>
+<div id="best" role="status" class="notice ok"></div>
+</main>
+<footer>柱长按全体样本中的最高值等比例缩放。灰色样本保留供核对，不参与当前排名。切换页面不会改变原始数据。</footer>
+<script>
+const clips = [["A","旧书包翻出一枚松扣",1000,300,40,18],["B","松扣与修好的扣子同框",500,250,10,18],["C","桌上三种彩线排成一列",150,90,9,18]];
+const minimum = document.querySelector('select');
+const buttons = [...document.querySelectorAll('button')];
+let metric = 0;
+function draw() {
+  const list = document.querySelector('#cards');
+  list.replaceChildren();
+  const rate = row => row[3 + metric] / row[2];
+  const max = Math.max(...clips.map(rate));
+  const winner = clips.filter(row => row[2] >= Number(minimum.value)).sort((a, b) => rate(b) - rate(a))[0];
+  for (const row of clips) {
+    const [id, name, views] = row;
+    const eligible = views >= Number(minimum.value);
+    const card = document.createElement('div');
+    card.className = eligible ? 'chart' : 'chart muted';
+    card.innerHTML = '<b></b><strong></strong><div class="bar"><div></div></div><small></small><small></small>';
+    card.querySelector('b').textContent = id + '　' + name;
+    card.querySelector('strong').textContent = rate(row) * 100 + '%';
+    card.querySelector('.bar div').style.width = rate(row) / max * 100 + '%';
+    card.querySelector('small').textContent = eligible ? '参与比较' : '样本不足';
+    card.lastElementChild.textContent = row[3 + metric] + ' ÷ ' + views + ' 次播放';
+    list.append(card);
+  }
+  buttons.forEach((button, n) => button.setAttribute('aria-pressed', String(n === metric)));
+  document.querySelector('#best').textContent = '达到门槛的样本中，' + winner[0] + ' 的' + buttons[metric].textContent + '最高。';
+}
+buttons.forEach((button,n) => button.onclick = () => { metric = n; draw(); });
+minimum.onchange = draw;
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>器材借还练习</title>
+<link rel="stylesheet" href="dw-lab.css">
+</head>
+<body>
+<header><b>岸线修补社　/　器材台</b><span>DW-11　离线演练</span></header>
+<h1>今天还能借出 <span id="available"></span> 件器材</h1>
+<p>凭本次借用单号办理归还。记录只保留在这个页面，刷新后恢复原表。</p>
+<main>
+<table aria-label="器材状态">
+<thead><tr><th>编号</th><th>器材</th><th>当前状态</th><th>单号</th><th>借用组</th></tr></thead>
+<tbody id="stock"></tbody>
+</table>
+<section aria-label="登记">
+<label>器材<select id="item"><option>K01</option><option>K02</option><option>K03</option></select></label>
+<label>单号<input id="ticket" value="L03" autocomplete="off"></label>
+<label>借用组<select id="group"><option>橙组</option><option>青组</option><option>白组</option></select></label>
+<div class="actions"><button class="primary" id="lend">借出</button><button id="back">归还</button><button id="reset">恢复原表</button></div>
+</section>
+<div role="status" class="notice" id="message"></div>
+</main>
+<footer>原表有三件器材。试着借已经借出的 K01，或用错误单号归还。每次都要看提示和表格。</footer>
+<script>
+const items = [['K01','缝纫工具箱'],['K02','裁缝尺'],['K03','小熨斗']];
+const byId = id => document.getElementById(id);
+const loans = new Map();
+const used = new Set();
+
+function render(message, ok = false) {
+  const body = byId('stock');
+  body.replaceChildren();
+  for (const [id, name] of items) {
+    const loan = loans.get(id);
+    const row = body.insertRow();
+    row.id = id;
+    for (const value of [id, name, loan ? '已借出' : '可借', loan?.ticket ?? '—', loan?.group ?? '—']) {
+      row.insertCell().textContent = value;
+    }
+  }
+  byId('available').textContent = items.length - loans.size;
+  byId('message').textContent = message;
+  byId('message').classList.toggle('ok', ok);
+}
+
+function reset() {
+  loans.clear();
+  used.clear();
+  for (const [id, ticket, group] of [['K01','L01','青组'],['K03','L02','白组']]) {
+    loans.set(id, {ticket, group});
+    used.add(ticket);
+  }
+  byId('item').value = 'K01';
+  byId('ticket').value = 'L03';
+  byId('group').value = '橙组';
+  render('原表已就绪。只有 K02 可以借出。', true);
+}
+
+function change(borrowing) {
+  const id = byId('item').value;
+  const ticket = byId('ticket').value.trim().toUpperCase();
+  const group = byId('group').value;
+  if (!/^L[0-9]{2}$/.test(ticket)) return render('请输入 L 和两位数字，例如 L03。');
+  const loan = loans.get(id);
+  if (borrowing) {
+    if (loan?.ticket === ticket && loan.group === group) return render('重复提交，原借用记录保持不变。');
+    if (loan) return render(id + ' 已借出，当前单号为 ' + loan.ticket + '。请先归还。');
+    if (used.has(ticket)) return render(ticket + ' 已用于其他登记。请换新单号。');
+    loans.set(id, {ticket, group});
+    used.add(ticket);
+    return render(id + ' 借出成功。请保留单号 ' + ticket + '。', true);
+  }
+  if (!loan) return render(id + ' 没有待归还的借用记录。');
+  if (loan.ticket !== ticket) return render('单号不符。' + id + ' 当前单号是 ' + loan.ticket + '，不能用 ' + ticket + ' 归还。');
+  loans.delete(id);
+  render(id + ' 已归还，' + ticket + ' 已结清。', true);
+}
+byId('lend').onclick = () => change(true);
+byId('back').onclick = () => change(false);
+byId('reset').onclick = reset;
+reset();
+</script>
+</body>
+</html>

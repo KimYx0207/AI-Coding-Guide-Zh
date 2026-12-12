@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>桥北暗房 · 周六交班</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f2ea;color:#1f2b29;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(934px,93%);margin:24px auto}
+header,.bar,.flow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin-bottom:20px}h1,h2,p{margin:0}
+h1{font-size:clamp(24px,4vw,34px);letter-spacing:.02em}
+h2{font-size:19px}small,.hint{font-size:14px;color:#58635d}
+.stamp{font-size:13px;border:1px solid;border-radius:40px;padding:4px 13px;color:#445c55}
+button,textarea{font:inherit;color:inherit}
+button{background:#fffdf7;padding:9px 15px;border:1px solid #97a39a;border-radius:8px;cursor:pointer;line-height:1.5}
+button:hover{background:#d9e5dc}
+:focus-visible{outline:3px solid #1972c0;outline-offset:3px}
+button[aria-pressed=true],#grade{background:#164e46;color:#fff}
+.panel{border:1px solid #c9cec3;padding:20px;border-radius:12px;background:#fffdf8;margin:14px 0}
+.film{margin-top:14px;background:#203e39;color:#fff;border-radius:12px;padding:22px}
+.film .bar{align-items:baseline}
+#total{font:600 20px ui-monospace,monospace}
+#strip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:9px;margin:18px 0 14px}
+.frame{font:600 18px ui-monospace,monospace;display:grid;place-items:center;height:94px;color:#203530;background:#edce8e;border:1px solid #f8e2b1;box-shadow:inset 0 0 0 4px #203e39}
+.frame[data-id="7"]{background:#aed8c1}
+.frame[data-id="A08"]{background:#c7d8f0}
+.frame[data-id="N20"]{background:#eab8a5}
+.empty{background:transparent;color:#fff;border-style:dashed}
+#reason{color:#fcf5da}
+.lists{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:15px}
+.lists article{border-left:2px solid #d7d9cf;padding-left:14px}
+.lists p{font:600 19px/1.8 ui-monospace,monospace;margin-top:5px;overflow-wrap:anywhere}
+.lists h2{font-size:15px;color:#4c6157}
+.flow{justify-content:flex-start}
+label{cursor:pointer}input{accent-color:#164e46;vertical-align:middle;width:18px;height:18px}
+details{margin:16px 0}summary{cursor:pointer;font-weight:600}
+textarea{display:block;width:100%;min-height:174px;padding:10px;margin:12px 0;font:15px/1.45 ui-monospace,monospace;background:#f9faf6;border:1px solid #9baa9e;border-radius:6px;resize:vertical}
+#result{overflow-wrap:anywhere;min-height:28px;margin-top:12px;font-weight:600;color:#15534a}
+#result[data-bad=true]{color:#9f3926}
+@media(max-width:600px){
+  .film,.panel{padding:14px}
+  #strip{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .frame{height:60px}
+  .lists{grid-template-columns:1fr;gap:12px}
+  .lists article{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+  .lists p{margin:0;font-size:17px}
+  .bar{gap:4px}
+}
+@media(max-width:400px){
+  /* 教学用的旧版布局。仅在主动勾选后复现。 */
+  body.legacy #strip{grid-template-columns:repeat(8,62px)}
+}
+</style>
+</head>
+<body>
+<main>
+<header><div><small>桥北暗房　/　周六下午班</small><h1>这一批冲印哪些照片？</h1></div>
+<span class="stamp">虚构练习 · 仅保存在本页</span></header>
+<div class="flow">
+<button type="button" id="base" aria-pressed="true">按登记本排</button>
+<button type="button" id="cancel" aria-pressed="false">假如 B12 取消</button>
+<label><input type="checkbox" id="legacy"> 复现窄屏错位</label>
+</div>
+<section aria-live="polite" aria-atomic="true">
+<div class="film">
+<div class="bar"><h2>本批相纸</h2><p id="total"></p></div>
+<div id="strip" aria-hidden="true"></div>
+<p id="reason"></p>
+</div>
+<div class="panel lists">
+<article><h2>本批冲印</h2><p id="printing"></p></article>
+<article><h2>留到下一批</h2><p id="waiting"></p></article>
+<article><h2>等授权</h2><p id="held"></p></article>
+</div>
+</section>
+<p class="hint">10 张相纸中，2 张留给校色。每格代表一张，格内标的是订单号。更正不改变队位。</p>
+<details class="panel" id="work">
+<summary>检查一份交班答卷</summary>
+<p>先检查预填的答卷，试着找出问题。切换上面的场景后，同一份答卷还成立吗？</p>
+<label for="draft" class="hint">答卷使用 JSON 格式，下列单号要保留双引号。</label>
+<textarea id="draft" spellcheck="false">{
+  "printing": ["007", "7", "A08", "N20"],
+  "waiting": ["B12"],
+  "held": ["H03"],
+  "sheets": 8,
+  "free": 0
+}</textarea>
+<div class="flow">
+<button id="grade" type="button">按当前场景核对</button>
+<button id="answer" type="button">填入当前参考答案</button>
+<button id="reset" type="button">恢复原答卷</button>
+</div>
+<p id="result" role="status"></p>
+</details>
+</main>
+<script src="darkroom.js"></script>
+<script>
+const el = id => document.getElementById(id);
+const original = el('draft').value;
+let rows;
+function clearResult() {
+  el('result').textContent = '';
+}
+function display(cancel) {
+  rows = cancel ? [...orders, { id: 'B12', revision: 2, state: 'cancelled', quantity: 4 }] : orders;
+  const plan = schedule(rows);
+  el('base').setAttribute('aria-pressed', String(!cancel));
+  el('cancel').setAttribute('aria-pressed', String(cancel));
+  el('total').textContent = '用 ' + plan.sheets + ' 张 · 余 ' + plan.free + ' 张';
+  const slots = plan.printing.flatMap(id => {
+    const latest = rows.filter(row => row.id === id).reduce((a,b) => a.revision > b.revision ? a : b);
+    return Array(latest.quantity).fill(id);
+  });
+  el('strip').replaceChildren();
+  for (const id of [...slots, ...Array(plan.free).fill('')]) {
+    const cell = document.createElement('span');
+    cell.className = id ? 'frame' : 'frame empty';
+    cell.dataset.id = id;
+    cell.textContent = id || '空';
+    el('strip').appendChild(cell);
+  }
+  for (const key of ['printing','waiting','held']) el(key).textContent = plan[key].join(' · ') || '无';
+  el('reason').textContent = cancel
+    ? '推演中，B12 已撤下，N20 正好补上最后一格。登记本没有改动。'
+    : 'B12 还需要 4 张，不能拆开。排在后面的 N20 也得等一等。';
+  clearResult();
+}
+el('base').onclick = () => display(false);
+el('cancel').onclick = () => display(true);
+el('legacy').onchange = event => document.body.classList.toggle('legacy', event.target.checked);
+el('grade').onclick = () => {
+  let draft;
+  try { draft = JSON.parse(el('draft').value); }
+  catch { el('result').dataset.bad = 'true'; el('result').textContent = '读不出 JSON。请检查双引号和逗号，或恢复原答卷。'; return; }
+  const wrong = verifyDraft(rows, draft);
+  el('result').dataset.bad = String(wrong.length > 0);
+  el('result').textContent = wrong.length ? '需要复核的字段有 ' + wrong.join('、') : '五项都与当前场景相符。';
+};
+el('answer').onclick = () => { el('draft').value = JSON.stringify(schedule(rows), null, 2); clearResult(); };
+el('reset').onclick = () => { el('draft').value = original; clearResult(); };
+el('draft').oninput = clearResult;
+display(false);
+</script>
+</body>
+</html>

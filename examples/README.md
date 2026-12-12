@@ -16,9 +16,23 @@
 | 查任务重试后是否仍然失败 | [展馆图片重试清单](./dsh-lab/README.md) | [DSH DS-02](../docs/dsh/DS-02-文件审查与验证.md) |
 | 完成带评估的 AI Coding 实操 | [10 个练习与 5 条 Agent 评估流程](ai-coding-lab/README.md) | [一页速查卡](../docs/ai-coding/速查卡.md) |
 
+## 用同一份材料再做一遍
+
+下面都是为了练习而设计的失败现场。网页请先[下载压缩包](https://github.com/KimYx0207/AI-Coding-Guide-Zh/archive/refs/heads/main.zip)，解压后再打开，GitHub 文件预览只会显示源代码。想查看某一项官方功能的适用条件，可以按[系列查找原文和练习](official-index/README.md)。
+
+| 从这个场景开始 | 打开什么 | 改一个条件再试 |
+|---|---|---|
+| [Claude Code 的暗房](../docs/claude-code/16-把会议记录变成排单规则.md) | [登记本](claude-code-lab/darkroom/notes.md)和[排单页](claude-code-lab/darkroom/board.html) | 推演取消 B12，检查 N20 能不能补上，再把原单切回来 |
+| [Codex 的南湾观察站](../docs/codex/CX-16-工单分流与修复验证.md) | [工单、接口、网页和游戏](codex-lab/rangers/README.md) | 用第二批上报或换一条路线，检查修复是否只对原题有效 |
+| [WorkBuddy 的客户交付](../docs/workbuddy/WB-16-多人审稿与文件交付.md) | [报价表](office-lab/wb-quotes.xlsx)与[审批稿](office-lab/wb-review.docx) | 一条反馈改变后，找出第二版要一起改动的数字和结论 |
+| [Grok Bot 的故障复现](../docs/grok-bot/GB-13-客服与复现.md) | [客服材料](office-lab/gb-support.txt)与[复现页](office-lab/gb-replay.html) | 从普通场切到加映场，逐个检查页面和下载数据引用的场次 |
+| [豆包工作的借还应用](../docs/doubao-work/DW-11-从表格到借还应用.md) | [借还记录](office-lab/dw-desk.csv)与[借还台](office-lab/dw-desk.html) | 换一张旧单号，确认在用的工具没有被错误归还 |
+| [DSH 的听音展](../docs/dsh/DS-10-票务季报与办公文件.md) | [办公文件、回执与命令](dsh-lab/exhibition/README.md) | 只改一笔退款，重新核对季报合计和环比 |
+| [Antigravity 的海报](../docs/antigravity/AG-14-分层海报工作室.md) | [四层海报](antigravity-lab/harbor/poster.html) | 换主体后导出，在空目录重开卡片，确认文字和其他图层保留 |
+
 ## 想从头做到交接，可以试这些项目
 
-先下载[全套练习](https://github.com/KimYx0207/AI-Coding-Guide-Zh/archive/refs/heads/main.zip)，解压后只打开要用的子目录。第一次做题，先按正文要求拿材料，暂时把同一目录下的参考答案留给自己。
+解压后只打开要用的子目录。第一次做题，先按正文要求拿材料，暂时把同一目录下的参考答案留给自己。
 
 | 想练的任务 | 材料 | 对应课程 |
 |---|---|---|
@@ -48,3 +62,13 @@
 进度、播客、排片和选座练习的原版都留有需要你找出的错误。请从各自的说明进入，先确认失败位置吻合，再改代码。下载的 HTML 要保留 `.html` 后缀，播客页面需要同目录的脚本和样式。剧场页面请按说明用 `node serve.cjs` 启动。
 
 所有样例采用仓库的 [MIT License](../LICENSE)。
+
+## 一次核对三套办公练习
+
+在仓库根目录使用 Node.js 24。下面三项分别核对豆包工作、Grok Bot 和 WorkBuddy 的练习材料。它们能帮你复算题目中的数据，不能代替在实际产品中查看文档、权限和界面。
+
+```bash
+node --test examples/office-lab/dw-cases.test.cjs
+node --test examples/office-lab/gb-cases.test.cjs
+node --test examples/office-lab/wb-cases.test.cjs
+```

@@ -1,4 +1,4 @@
-# 桥下剧场选座与影像馆报名练习
+# 剧场、影像馆与海岸实验室
 
 同一部戏有两场。14 点还有 2 张，16 点半还有 5 张。有人想把下午两点剩下的两张都选走，页面却让他重新选。试着查出是规则写错、页面传错了数字，还是程序在判断时少算了一个边界。
 
@@ -51,3 +51,13 @@ node serve.cjs
 ## 做办公练习，只需打开 studio
 
 [旧海报](studio/poster.txt)、[场务确认单](studio/approved.txt)、[内部讨论](studio/meeting.txt)对应[三份材料互相矛盾时怎样发通知](../../docs/antigravity/AG-06-插件与数据来源.md)。再加上[团队报名表](studio/teams.csv)，就能做[一页简报](../../docs/antigravity/AG-10-办公数据与调研.md)。想自己试，先不要看同目录的[答案笔记本](studio/attendance.ipynb)。确认过名单以后再打开它，逐项对照时间、人数和渠道。
+
+## 三个可以带走的作品
+
+保留整个 [harbor](harbor/) 目录。在电脑上双击 [island.html](harbor/island.html) 可以开船找灯塔，双击 [poster.html](harbor/poster.html) 可以换掉海报主体并导出离线卡片。对应[海岛寻路](../../docs/antigravity/AG-12-海岛灯塔寻路.md)和[海报拆层](../../docs/antigravity/AG-14-分层海报工作室.md)。
+
+[实时弹珠](../../docs/antigravity/AG-13-实时弹珠与重连.md)需要运行本地服务。在本目录执行 `node harbor/server.cjs`，用两个窗口打开终端打印的同一地址，先猜落点，再故意让一边断开重连。结束时在终端按 Ctrl+C。运行 `node --test harbor/harbor.test.cjs` 可以复查航线、碰撞与计分。
+
+## 把结果交给 Python 复核
+
+[SDK 练习说明](sdk/README.md)从重复的申请和错误交班稿开始。先试离线回放，再按需要决定是否连接服务。安装官方开发包、登录和真实模型调用都有额外条件。
