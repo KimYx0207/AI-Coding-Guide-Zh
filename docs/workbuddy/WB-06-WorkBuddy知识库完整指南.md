@@ -97,6 +97,8 @@
 
 结果里，演示组织者可以写林一，时间是 9 月 16 日；筛选规则的确认负责人和截止时间应待确认。换成真实会议记录时，沿用这个结构，避免把发言者自动当成执行负责人。
 
+要让助手[每天定时整理工作摘要](WB-07-WorkBuddy自动化与计划任务完整指南.md)，请在电脑上另建练习文件夹，按下一篇的三行记录新建 `work-log.md`。资料库里的文件可以原样保留。
+
 ---
 
 老金 · 老金带你玩AI · [版本记录](https://www.workbuddy.cn/docs/workbuddy/Changelog) · [操作说明](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Library) · [按任务选课](WB-00-阅读指南.md)

@@ -6,7 +6,11 @@
 
 ### 把练习目录交给 App
 
-上一课已经打开练习目录、确认 Node.js 和 Git 都可用的读者，可以直接去“先保存一个本地起点”。如果你已经做过整个修复练习，可沿用修好的副本，直接去第三轮验证。
+做完这道题，你应该能看到一份保存原始文件的 Git 提交，以及一份还没提交的修复差异。先看手头是哪份目录。
+
+- **做过 Claude Code 的同一道题**，请保留那份成果，按下面第 1 步另建目录。直接复制修好的程序，就看不到这次修复前后的差异了。
+- **已按 CX-01 打开两份原始文件，确认 Node.js 和 Git 可用**，直接去下方“先保存一个本地起点”。
+- **已在本课提交两份原始文件并做完前两轮**，可以沿用这份副本，直接去[第三轮](#第三轮换一个数字自己提任务)。
 
 1. 在教程仓库和现有工作项目之外，新建一个空的练习目录，例如 `course-progress-lab`。只复制 [progress.cjs](../../examples/progress-lab/progress.cjs) 和 [progress.test.cjs](../../examples/progress-lab/progress.test.cjs)，把说明文件留在原仓库。如果你不方便下载，也可以从 [Claude Code 02](../claude-code/02-基础使用完整指南.md#准备两份练习文件) 复制两段代码，分别按文件名保存。
 2. 在 App 的项目入口添加这个目录，核对显示的路径，创建一个 **Local** 任务。本例只用本地文件和 Git，不需要远程仓库或 GitHub 登录。
@@ -21,7 +25,7 @@ git -c user.name="Course Learner" -c user.email="learner@example.invalid" commit
 git status --short
 ```
 
-这里用的是虚构的练习提交身份，`-c` 只对这条命令生效，不改全局配置。提交成功后，`git status --short` 应没有改动列表；这份初始提交让你稍后只看到修复差异。若初始化或提交失败，先处理这个错误，再进入修改步骤。
+这里用的是虚构的练习提交身份，`-c` 只对这条命令生效，不改全局配置。提交后用 `git log -1 --oneline` 确认最新一条写着 `Start progress exercise`，再看 `git status --short` 是否为空。若初始化或提交失败，先处理报错，再进入修改步骤。
 
 ### 第一轮：让它证明问题存在
 

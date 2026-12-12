@@ -24,5 +24,7 @@ jobs:
           node-version: '24'
       - name: Check links, Markdown, and synthetic exercises
         run: python tools/check_docs.py
+      - name: Check order conflicts and independent exercise variants
+        run: python -m unittest discover -s tools -p test_check_docs.py
       - name: Check AI Coding fixtures and evaluation boundaries
         run: node examples/ai-coding-lab/check.cjs

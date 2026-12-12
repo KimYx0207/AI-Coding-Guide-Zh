@@ -27,6 +27,8 @@
 
 5.9.1 起提供跨电脑导入任务、空间和定时任务的入口。换机前先暂停旧机器上的定时任务，核对新电脑能否打开原文件、访问原连接器，再在一台机器上恢复计划。云端记忆能带来偏好信息，不能保证旧电脑上的本地文件也已搬齐。确认新设备可用后，再解除旧设备连接。
 
+回到电脑后，可以[用三行数据写一个报表脚本](WB-09-WorkBuddy-Coding-Mode编程模式完整指南.md)。先准备一个空文件夹，确认能运行 Python 3。到并行修改那一步才需要 Git。
+
 ---
 
 老金 · 老金带你玩AI · [版本记录](https://www.workbuddy.cn/docs/workbuddy/Changelog) · [操作说明](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Assistant) · [按任务选课](WB-00-阅读指南.md)

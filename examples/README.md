@@ -10,6 +10,7 @@
 | 从新旧资料中找有依据的答案 | [旧版说明](office-lab/guide-v1.md)、[生效说明](office-lab/guide-v2.md)、[讨论草稿](office-lab/guide-draft.md) | [WorkBuddy WB-06](../docs/workbuddy/WB-06-WorkBuddy知识库完整指南.md#第二步同一个问题查三份资料) |
 | 两位 Bot 交叉复核名额 | [上午座位表](office-lab/seats.csv)、[下午变更单](office-lab/changes.txt) | [Grok Bot GB-02](../docs/grok-bot/GB-02-文件交接与复核.md) |
 | 根据报名人数制作一页汇报 | [两场活动记录](office-lab/events.csv) | [豆包工作 DW-03](../docs/doubao-work/DW-03-表格与汇报.md) |
+| 独立核对两份发放率相同的报表 | [发放记录](office-lab/handouts.csv) | [豆包工作 DW-03](../docs/doubao-work/DW-03-表格与汇报.md#独立练习核对资料发放表) |
 | 查任务重试后是否仍然失败 | [直接复制文中的日志](../docs/dsh/DS-02-文件审查与验证.md) | [DSH DS-02](../docs/dsh/DS-02-文件审查与验证.md) |
 | 完成带评估的 AI Coding 实操 | [10 个练习与 5 条 Agent 评估流程](ai-coding-lab/README.md) | [一页速查卡](../docs/ai-coding/速查卡.md) |
 

@@ -8,7 +8,9 @@
 
 把[进度计算练习](../../examples/progress-lab/README.md)的两份原始 `.cjs` 文件放进一个新目录，保留空列表错误。用过第 2 章修复版的读者，请保留那份副本。这次要观察程序如何报告一次未通过的检查。练习目录里不要放真实客户资料或密钥。
 
-下面两种语言选一种即可。示例会发起模型请求，按账号和供应商计费。通过已批准的凭据管理方式配置 `ANTHROPIC_API_KEY` 或组织使用的云端身份，别把密钥写进源文件、聊天或日志。具体要求见[官方快速入门](https://code.claude.com/docs/en/agent-sdk/quickstart)。
+两种语言选一种即可。脚本会先检查两份文件，再向模型发起请求，按账号和供应商计费。通过已批准的凭据管理方式配置 `ANTHROPIC_API_KEY` 或组织使用的云端身份，别把密钥写进源文件、聊天或日志。具体要求见[官方快速入门](https://code.claude.com/docs/en/agent-sdk/quickstart)。
+
+[用 Python 做](#python-版读取一份源码) · [用 TypeScript 做](#typescript-版接收同样的结果) · [直接核对结果](#怎么判断结果对不对)
 
 ## Python 版，读取一份源码
 
@@ -26,7 +28,7 @@ python3 -m venv .venv
 .venv/bin/python -m pip install claude-agent-sdk
 ```
 
-把以下代码保存为 `review.py`。我们先确认样例存在，再允许模型调用读取工具。它不能通过这个工具运行测试，所以结果里应当区分源码推断和实际执行。
+把以下代码保存为 `review.py`。模型只有读取工具，不能运行测试。脚本用调用标识把每次读取请求和返回结果对应起来，记下哪些文件还缺读取记录。
 
 ```python
 import asyncio
@@ -40,8 +42,11 @@ from claude_agent_sdk import (
 
 async def main():
     root = Path(__file__).resolve().parent
-    if not (root / "progress.cjs").is_file():
-        raise FileNotFoundError("请把 progress.cjs 放到 review.py 旁边")
+    missing = {root / "progress.cjs", root / "progress.test.cjs"}
+    for path in missing:
+        if not path.is_file():
+            raise FileNotFoundError(f"请把 {path.name} 放到 review.py 旁边")
+    reads = {}
 
     options = ClaudeAgentOptions(
         cwd=str(root),
@@ -60,17 +65,24 @@ async def main():
                 if isinstance(block, TextBlock):
                     print(block.text)
                 elif isinstance(block, ToolUseBlock):
-                    agent = block.input.get("subagent_type", "")
-                    print("请求", block.name, block.id, agent)
+                    if block.name == "Read":
+                        reads[block.id] = (root / block.input["file_path"]).resolve()
+                    target = reads.get(block.id, block.input.get("subagent_type", ""))
+                    print("请求", block.name, block.id, target)
             if message.parent_tool_use_id:
                 print("来自子代理，关联调用", message.parent_tool_use_id)
         elif isinstance(message, UserMessage) and isinstance(message.content, list):
             for block in message.content:
                 if isinstance(block, ToolResultBlock):
                     print("返回", block.tool_use_id, "报错" if block.is_error else "已返回")
+                    if not block.is_error and block.tool_use_id in reads:
+                        missing.discard(reads[block.tool_use_id])
         elif isinstance(message, ResultMessage):
             if message.is_error or message.subtype != "success":
                 raise RuntimeError(f"审查未完成，结束状态为 {message.subtype}")
+            if missing:
+                raise RuntimeError("缺少成功读取记录：" + ", ".join(p.name for p in missing))
+            print("两份文件均有成功读取记录")
             return
     raise RuntimeError("没有收到结束消息")
 
@@ -79,7 +91,7 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-Windows 运行 `.\.venv\Scripts\python.exe review.py`，其他系统运行 `.venv/bin/python review.py`。如果在已经运行事件循环的 Notebook 中试验，只复制导入和函数定义，再用 `await main()`。
+Windows 运行 `.\.venv\Scripts\python.exe review.py`，其他系统运行 `.venv/bin/python review.py`。接下来直接[核对结果](#怎么判断结果对不对)。在 Notebook 里试验时，请从练习目录启动，把 `root` 改为 `Path.cwd()`，只复制导入和函数定义，再用 `await main()`。
 
 ## TypeScript 版，接收同样的结果
 
@@ -94,9 +106,18 @@ npm install --save-dev typescript @types/node tsx
 创建 `review.ts`。这次工作目录就是你启动命令的目录。
 
 ```typescript
+import { statSync } from "node:fs";
+import { resolve } from "node:path";
 import { query } from "@anthropic-ai/claude-agent-sdk";
 
 async function main() {
+  const missing = new Set([resolve("progress.cjs"), resolve("progress.test.cjs")]);
+  for (const file of missing) {
+    if (!statSync(file, { throwIfNoEntry: false })?.isFile()) {
+      throw new Error("找不到练习文件：" + file);
+    }
+  }
+  const reads = new Map<string, string>();
   const stream = query({
     prompt: "只读 progress.cjs 和 progress.test.cjs，指出哪条断言预计会失败。不运行测试。",
     options: {
@@ -111,13 +132,22 @@ async function main() {
     if (message.type === "assistant") {
       for (const block of message.message.content) {
         if (block.type === "text") console.log(block.text);
-        if (block.type === "tool_use") console.log("请求", block.name, block.id);
+        if (block.type === "tool_use" && block.name === "Read") {
+          const input = block.input;
+          if (input && typeof input === "object" && "file_path" in input &&
+              typeof input.file_path === "string") {
+            reads.set(block.id, resolve(input.file_path));
+            console.log("请求", block.name, block.id, input.file_path);
+          }
+        }
       }
     }
     if (message.type === "user" && Array.isArray(message.message.content)) {
       for (const block of message.message.content) {
         if (block.type === "tool_result") {
           console.log("返回", block.tool_use_id, block.is_error ? "报错" : "已返回");
+          const file = reads.get(block.tool_use_id);
+          if (file && !block.is_error) missing.delete(file);
         }
       }
     }
@@ -125,6 +155,8 @@ async function main() {
       if (message.subtype !== "success" || message.is_error) {
         throw new Error("审查未完成，结束状态为 " + message.subtype);
       }
+      if (missing.size) throw new Error("缺少成功读取记录：" + [...missing].join(", "));
+      console.log("两份文件均有成功读取记录");
       return;
     }
   }
@@ -141,11 +173,11 @@ main().catch((error) => {
 
 ## 怎么判断结果对不对
 
-把同一个调用标识的“请求”和“返回”配成一对。只有请求时，还不能确认工具返回了内容。收到返回后，检查有没有报错，再看整个任务的结束状态。模型写了一段解释，并不能替代这几项记录。
+1. **核对读取记录。** 在输出里找两份文件各自的 `Read` 请求。每个调用标识都应有对应的成功返回。只读了一份、读错路径或读取报错且没有成功重试时，脚本会列出缺少的文件。
+2. **核对结束状态。** 即使模型写完了解释，也要等到任务正常结束。只有结束状态正常且两份文件都读到了，才会打印“两份文件均有成功读取记录”。这还不能证明解释正确。
+3. **核对判断。** 自己运行 `node progress.test.cjs`。原始程序在 `progressPercent(0, 0)` 处返回 `NaN`，期望值是 `0`。用实际报错中的文件和行号检查模型的推断。
 
-最后自己运行 `node progress.test.cjs`。原始程序在 `progressPercent(0, 0)` 处给出 `NaN`，期望值是 `0`。先核对这条断言，再回看模型给出的文件和行号。你运行测试得到了实际报错，模型之前只做了推断。
-
-试一个失败场景。在不含 `progress.cjs` 的目录里只放 Python 脚本再运行，程序应在调用模型前报出缺少文件。换回完整目录，用完模型轮数或出现错误时，即使已经打印了一段可读文字，调用程序也应该收到失败。
+再做一次反向检查。只在练习副本里把 `progress.test.cjs` 临时改名，保留 `progress.cjs`，重新运行脚本。它应在发起模型请求前报出缺少的文件名。把文件名改回去，再试一次只缺源码的情况。最后恢复原名。完成这两次检查就可以结束，下面的进阶内容按需选读。
 
 ## 进阶，把读取、工具和审批分开
 
@@ -155,7 +187,7 @@ main().catch((error) => {
 
 ### 把审查交给专门的子代理
 
-沿用 Python 版的消息处理逻辑。把下面的导入放到文件开头，再用新的 `options` 替换 `main()` 里原有的设置，保持函数内原来的缩进。把 `prompt` 改为“请使用 formula-reader 只读检查 progress.cjs 的空列表行为，说明原因。不要运行测试。”
+沿用 Python 版的消息处理逻辑。把下面的导入放到文件开头，再用新的 `options` 替换 `main()` 里原有的设置，保持函数内原来的缩进。把 `prompt` 改为“请你读取 progress.test.cjs，把 progress.cjs 交给 formula-reader 读取。对照两边的证据解释空列表检查为何失败。不要运行测试。”
 
 ```python
 from claude_agent_sdk import AgentDefinition
@@ -207,5 +239,7 @@ options = ClaudeAgentOptions(
 安装包或导入报错时，先核对实际解释器和项目依赖。遇到授权错误，检查凭据由谁注入、所用模型是否允许。准备接入生产环境前，还要用隔离账号测试取消、中断、重复请求和权限拒绝。
 
 ---
+
+想把一次手动复查变成每次提交都能复用的检查？[第 10 章](10-综合实战完整指南.md)会用到修好空列表的两份 `.cjs` 文件。请另备副本，保留本章用来观察失败的原始样例。
 
 [返回 Claude Code 导航](快速导航卡.md) · [全部教程](../../README.md)

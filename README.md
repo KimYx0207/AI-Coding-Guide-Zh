@@ -29,9 +29,11 @@
 | 根据报名记录做一页汇报 | [打开豆包工作](docs/doubao-work/DW-01-从记录到交接单.md) | [核对两场活动的整体出席率](docs/doubao-work/DW-03-表格与汇报.md#先做一张能复算的表) |
 | 查报错后哪些任务还得重做 | [启动 DeepSeek Harness](docs/dsh/DS-01-启动与配置.md) | [按时间读六行日志](docs/dsh/DS-02-文件审查与验证.md#准备一份只有六行的日志) |
 
+已经做过表格题？试试[独立核对两份发放率相同的报表](docs/doubao-work/DW-03-表格与汇报.md#独立练习核对资料发放表)。两份报告都写着 85%，但只有一份能对上原始记录。
+
 打开订单表等单个材料后，可以点 GitHub 文件工具栏里的 **Download raw file** 下载原文件，也可以直接复制课程里的表格。
 
-前两项用的是[同一份代码](examples/progress-lab/README.md)。第一次运行测试时，你会看到 `NaN`，它表示计算结果不是有效数字。修好后，空列表应该返回 `0`。再试试完成 3 项、共 8 项的情况，结果应为 `38`。
+前两项用的是[同一份代码](examples/progress-lab/README.md)。第一次运行时会看到 `NaN`，它表示算不出有效的数值。已经用 Claude Code 修过的读者，请为 Codex 另建一个目录，用原始文件[保存一次修改前的版本](docs/codex/CX-02-Codex-App桌面工作流完整指南.md#把练习目录交给-app)，才能对照两种工具各自改了什么。
 
 想继续练习，可以打开 [10 个编程练习，分成 5 组](examples/ai-coding-lab/README.md) 和 [一页速查卡](docs/ai-coding/速查卡.md)。配套脚本可以离线核对样例。要知道你自己的助手做得怎样，还需要把它的实际输出和参考结果逐项比较。
 
@@ -115,7 +117,7 @@
 
 ## 版本与适用范围
 
-本版为 v5.8，修订于 2026 年 12 月 12 日。需要查找旧版的完整案例时，可以打开 [v5.6 历史目录](https://github.com/KimYx0207/AI-Coding-Guide-Zh/tree/cf095df7d05f74be15c6f72bb35f06f97b81d369/docs)。
+本版为 v5.9，修订于 2026 年 12 月 12 日。需要查找旧版的完整案例时，可以打开 [v5.6 历史目录](https://github.com/KimYx0207/AI-Coding-Guide-Zh/tree/cf095df7d05f74be15c6f72bb35f06f97b81d369/docs)。
 
 六个系列共 47 篇，另有编程练习速查卡和 Claude Code 导航卡。下面列出本次核对的版本或官方说明。安装版本、所在地区和团队设置都可能影响你看到的功能。
 

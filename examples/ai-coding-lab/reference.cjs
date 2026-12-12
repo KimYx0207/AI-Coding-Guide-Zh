@@ -4,10 +4,13 @@ const fs = require('node:fs');
 const {isDeepStrictEqual} = require('node:util');
 const cases = require('./cases.json');
 
+function validKey(value) {
+  return typeof value === 'string' && value.length > 0 && value === value.trim();
+}
 function unique(rows) {
   const result = [];
   for (const row of rows) {
-    if (!row || typeof row.id !== 'string' || !row.id) throw Error('Invalid id');
+    if (!validKey(row?.id)) throw Error('Invalid id');
     const prior = result.find(item => item.id === row.id);
     if (prior && !isDeepStrictEqual(prior, row)) throw Error('Conflicting duplicate: ' + row.id);
     if (!prior) result.push(row);
@@ -56,9 +59,11 @@ function solve(operation, input) {
       return eligible[0] || null;
     }
     case 'evidence': {
+      if (!validKey(input.source?.id)) throw Error('Invalid source id');
       const supported = [], unsupported = [];
       input.claims.forEach((claim, index) => {
-        const valid = claim.sourceId === input.source.id && Object.hasOwn(input.source, claim.field)
+        const valid = claim?.sourceId === input.source.id && validKey(claim.field)
+          && Object.hasOwn(input.source, claim.field)
           && isDeepStrictEqual(input.source[claim.field], claim.value);
         (valid ? supported : unsupported).push(index);
       });
@@ -101,7 +106,7 @@ function solve(operation, input) {
       const checks = unique(input.checks);
       if (checks.some(check => !['passed', 'failed', 'not_run'].includes(check.status))) throw Error('Unknown check status');
       if (!Array.isArray(input.required) || !input.required.length
-          || input.required.some(id => typeof id !== 'string' || !id)) throw Error('Required checks must be explicit');
+          || input.required.some(id => !validKey(id))) throw Error('Required checks must be explicit');
       const missing = [...new Set(input.required)].filter(id => !checks.some(check => check.id === id && check.status === 'passed'));
       return {accepted: !missing.length, missing};
     }
@@ -113,7 +118,7 @@ if (require.main === module) {
   try {
     const selected = cases.find(item => item.id === process.argv[2]);
     if (!selected) throw Error('Usage: node reference.cjs <case-id> [input.json]');
-    const input = process.argv[3] ? JSON.parse(fs.readFileSync(process.argv[3], 'utf8')) : selected.input;
+    const input = process.argv[3] ? JSON.parse(fs.readFileSync(process.argv[3], 'utf8').replace(/^\uFEFF/, '')) : selected.input;
     process.stdout.write(JSON.stringify(solve(selected.operation, input), null, 2) + '\n');
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }

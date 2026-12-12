@@ -65,7 +65,11 @@ codex exec --sandbox read-only "只读 progress.test.cjs，列出已有测试的
 }
 ```
 
-确认报告文件名没有被占用，再运行下面的命令。模型使用只读沙盒，命令行本身仍会按 `-o` 指定的位置写出结果。
+下面这条命令可以整行复制。运行前先认清三个文件。
+
+- `progress.test.cjs` 是要读的测试文件。请助手列出所有断言，另查有没有 3/8 这一组输入。
+- `--output-schema` 后的 `test-report.schema.json` 规定报告的格式。
+- `-o` 后的 `test-report.json` 是要写出的报告。模型在只读沙盒里工作，命令行本身仍会写文件，请先确认这个文件名没有被占用。
 
 ```bash
 codex exec --sandbox read-only --output-schema ./test-report.schema.json -o ./test-report.json "只读 progress.test.cjs，在 cases 中列出各测试，在 coversThreeOfEight 中说明是否已有 3/8 测例。"

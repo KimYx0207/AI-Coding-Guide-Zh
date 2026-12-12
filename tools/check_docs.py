@@ -6,6 +6,7 @@ images, HTML anchors and GitHub Unicode heading IDs including duplicate slugs.
 This is a static approximation: GitHub renderer remains authoritative.
 """
 import argparse
+from collections.abc import Iterable
 import csv
 from contextlib import contextmanager
 import hashlib
@@ -164,6 +165,85 @@ def reference_directory(parent):
         directory.rmdir()
 
 
+def summarize_orders(orders: dict[str, list[str]]) -> dict:
+    pending = []
+    totals: dict[str, list[int]] = {}
+    for order, (channel, amount, refund, _) in orders.items():
+        if amount == "":
+            pending.append(order)
+            continue
+        received, refunded = int(amount), int(refund)
+        total = totals.setdefault(channel, [0, 0, 0, 0])
+        for i, value in enumerate((1, received, refunded, received - refunded)):
+            total[i] += value
+    return {
+        "pending": pending,
+        "by_channel": totals,
+        "total": [sum(t[i] for t in totals.values()) for i in range(4)],
+    }
+
+
+def check_orders(lines: Iterable[str]) -> tuple[dict, list[str]]:
+    """Verify the original rows and recalculate both WB-03 variants from scratch."""
+    reader = csv.reader(lines)
+    if next(reader, None) != ["订单ID", "渠道", "实收金额", "退款金额", "日期"]:
+        raise ValueError("Unexpected orders.csv header or column order")
+    orders: dict[str, list[str]] = {}
+    duplicates = []
+    for row in reader:
+        if len(row) != 5:
+            raise ValueError(f"Expected five fields at line {reader.line_num}")
+        order, *details = row
+        if not order or order != order.strip():
+            raise ValueError(f"Invalid order id at line {reader.line_num}")
+        if order in orders:
+            if orders[order] != details:
+                raise ValueError(f"Order conflict for {order} at line {reader.line_num}")
+            duplicates.append(order)
+        else:
+            orders[order] = details
+
+    # Offsetting changes to two payments can leave every channel total unchanged.
+    expected = {
+        "A101": ["网站", "120", "0", "2026-09-07"],
+        "A102": ["网站", "200", "20", "2026-09-07"],
+        "B201": ["门店", "80", "0", "2026-09-08"],
+        "B202": ["门店", "", "0", "2026-09-08"],
+        "C301": ["网站", "0", "0", "2026-09-08"],
+        "D401": ["门店", "150", "150", "2026-09-09"],
+    }
+    errors = [
+        f"Unexpected order details for {order}" for order in sorted(expected.keys() | orders.keys())
+        if orders.get(order) != expected.get(order)
+    ]
+    if duplicates != ["A102"]:
+        errors.append("Only A102 should have one duplicate row")
+    summary = summarize_orders(orders)
+    summary.update(raw_rows=len(orders) + len(duplicates), duplicate_rows=len(duplicates))
+    expected_totals = {"网站": [3, 320, 20, 300], "门店": [2, 230, 150, 80]}
+    if summary["pending"] != ["B202"] or summary["by_channel"] != expected_totals:
+        errors.append("Office CSV differs from documented 7-row exercise arithmetic")
+
+    variants = {}
+    for order, field, value, expected_variant in [
+        ("B201", 2, "10", {"net_total": 370, "store_count": 2, "store_net": 70}),
+        ("B202", 1, "40", {"net_total": 420, "store_count": 3, "store_net": 120}),
+    ]:
+        if order not in orders:
+            continue  # Already reported as a missing row.
+        changed = orders[order].copy()
+        changed[field] = value
+        updated = summarize_orders({**orders, order: changed})
+        store = updated["by_channel"].get("门店", [0, 0, 0, 0])
+        variants[order] = {"net_total": updated["total"][3], "store_count": store[0], "store_net": store[3]}
+        if variants[order] != expected_variant:
+            errors.append(f"Incorrect variant for {order}: {variants[order]}")
+    report = {"orders": summary, "orders_variants": variants}
+    if "B201" in variants:
+        report["orders_variant_net_total"] = variants["B201"]["net_total"]
+    return report, errors
+
+
 def check_examples(root, temporary_parent=None):
     """Run intentional failure, fix a temporary copy, and verify CSV arithmetic."""
     errors, results = [], {}
@@ -213,27 +293,13 @@ def check_examples(root, temporary_parent=None):
     if not results["original_unchanged"]:
         errors.append("Intentional bug source changed during verification")
     with (root / "examples" / "office-lab" / "orders.csv").open(encoding="utf-8-sig", newline="") as file:
-        rows = list(csv.reader(file))[1:]
-    unique, seen = [], set()
-    for row in rows:
-        key = tuple(row)
-        if key not in seen:
-            seen.add(key)
-            unique.append(row)
-    pending = [row[0] for row in unique if row[2] == ""]
-    totals = {}
-    for row in unique:
-        if row[2] == "":
-            continue
-        total = totals.setdefault(row[1], [0, 0, 0, 0])
-        received, refunded = int(row[2]), int(row[3])
-        for i, value in enumerate((1, received, refunded, received - refunded)):
-            total[i] += value
-    results["orders"] = {"raw_rows": len(rows), "duplicate_rows": len(rows) - len(unique), "pending": pending, "by_channel": totals, "total": [sum(t[i] for t in totals.values()) for i in range(4)]}
-    expected = {"网站": [3, 320, 20, 300], "门店": [2, 230, 150, 80]}
-    if len(rows) != 7 or pending != ["B202"] or totals != expected:
-        errors.append("Office CSV differs from documented 7-row exercise arithmetic")
-    results["orders_variant_net_total"] = sum(t[3] for t in totals.values()) - 10
+        try:
+            order_report, order_errors = check_orders(file)
+        except (ValueError, csv.Error) as error:
+            errors.append(f"orders.csv: {error}")
+        else:
+            results.update(order_report)
+            errors.extend(order_errors)
     results["errors"] = errors
     return results
 

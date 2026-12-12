@@ -171,6 +171,8 @@ git status --short
 
 打开主目录的 `README.md`，核对退款说明，再运行 `python report.py`，确认得到 4180。分别进入两个任务目录，检查是否还有命令在运行，再执行 `git status --short`。即使状态为空，也要确认没有唯一一份尚未妥善保存的材料。完成这些检查后再考虑清理工作树。归档任务本身不会把改动合并回去。
 
+准备让同事一起试用时，先[核对账号、费用和资料权限](WB-10-WorkBuddy企业账号安全与对比完整指南.md)。用自己的账号就能查用量，验证共享范围则要请同事用另一个获准的测试账号配合。
+
 ---
 
 老金 · 老金带你玩AI · [版本记录](https://www.workbuddy.cn/docs/workbuddy/Changelog) · [操作说明](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Worktree-Task) · [按任务选课](WB-00-阅读指南.md)

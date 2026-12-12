@@ -200,4 +200,6 @@ claude --plugin-dir ./guide-tool-counter
 
 ---
 
+想在自己的程序里核对工具有没有返回结果？[第 9 章用 Agent SDK 做一次只读审查](09-Agent-SDK完整指南.md)。只需另备两份原始练习文件，计数器插件可以先停用。
+
 [返回 Claude Code 导航](快速导航卡.md) · [全部教程](../../README.md)
