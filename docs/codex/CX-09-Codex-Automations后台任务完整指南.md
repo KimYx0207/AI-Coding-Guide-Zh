@@ -12,7 +12,7 @@
 > - **预计学时**：2-3小时
 > - **难度等级**：⭐⭐ 入门级
 > - **更新日期**：2026年12月12日
-> - **信息来源**：[定时与事件任务](https://learn.chatgpt.com/docs/automations) · [插件事件](https://learn.chatgpt.com/docs/plugins/build/mcp-events)
+> - **信息来源**：[定时与事件任务](https://learn.chatgpt.com/docs/automations) · [插件事件](https://developers.openai.com/plugins/build/mcp-events)
 > - **前置要求**：已完成 [CX-01 安装](./CX-01-Codex-App安装与认证完整指南.md)、[CX-02 桌面工作流](./CX-02-Codex-App桌面工作流完整指南.md)
 
 ---
