@@ -1,9 +1,0 @@
-投递,来源,仓库,事件,动作,请求号,提交代号,回执
-J1,primary-github,museum/screen,pull_request,opened,21,A,202
-J2,primary-github,museum/screen,pull_request,ready_for_review,21,A,202
-J2,primary-github,museum/screen,pull_request,ready_for_review,21,A,202
-J3,primary-github,museum/screen,pull_request,synchronize,21,B,202
-J4,primary-github,museum/news,pull_request,ready_for_review,21,B,202
-J5,training,museum/screen,pull_request,ready_for_review,21,B,202
-J6,primary-github,museum/screen,issues,opened,21,B,202
-J7,primary-github,museum/screen,pull_request,ready_for_review,22,C,202

@@ -1,6 +1,0 @@
-{
-  "name": "guide-tool-counter",
-  "version": "0.1.0",
-  "description": "本地练习：统计工具调用，并提供计数命令",
-  "author": { "name": "AI Coding Guide 教学示例" }
-}

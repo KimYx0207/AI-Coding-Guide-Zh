@@ -40,8 +40,4 @@ graphify-out/
 
 # 飞书同步脚本/配置（含文档 token，不提交）
 scripts/
-# 节目单校对练习只公开这一份离线脚本
-!/examples/codex-lab/catalog/catalog-proof/scripts/
-/examples/codex-lab/catalog/catalog-proof/scripts/*
-!/examples/codex-lab/catalog/catalog-proof/scripts/compare.cjs
 .feishu-sync/

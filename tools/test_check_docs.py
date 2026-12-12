@@ -1,4 +1,4 @@
-"""Regression checks for course illustrations, official indexes and the order exercise."""
+"""Regression checks for course illustrations, the three course outlines and the order exercise."""
 import re
 import unittest
 from pathlib import Path
@@ -6,7 +6,11 @@ from pathlib import Path
 from tools.check_docs import check_orders, visible_lines
 
 
-SERIES = ("claude-code", "codex", "workbuddy", "grok-bot", "doubao-work", "dsh", "antigravity")
+SERIES = {
+    "claude-code": ("", range(1, 14)),
+    "codex": ("CX-", range(1, 15)),
+    "workbuddy": ("WB-", range(11)),
+}
 
 
 class IllustrationChecks(unittest.TestCase):
@@ -24,64 +28,34 @@ class IllustrationChecks(unittest.TestCase):
                         self.assertRegex(figure, r"^!\[\s*[^\s\]][^\]]*\]\((?:<[^<>\s]+>|[^<>\s]+)\)$")
 
 
-class OfficialIndexChecks(unittest.TestCase):
-    def test_lesson_references_and_coverage_counts(self) -> None:
+class CourseOutlineChecks(unittest.TestCase):
+    def test_homepage_lists_the_original_lessons_in_order(self):
         root = Path(__file__).resolve().parents[1]
         home = (root / "README.md").read_text(encoding="utf-8-sig")
-        links: set[str] = set()
-        for _, text in visible_lines(re.sub(r"<!--.*?-->", "", home, flags=re.S)):
-            text = re.sub(r"(`+).*?\1", "", text)
-            links.update(re.findall(r"(?<!!)\[[^\]]+\]\(([^)\s]+)\)", text))
-        before = ("实操", "提及", "缺失")
-        after = ("实操", "说明", "受限")
-        for name in SERIES:
-            with self.subTest(series=name):
-                path = root / "examples" / "official-index" / f"{name}.md"
-                targets = set()
-                lessons = sorted((root / "docs" / name).glob("*[0-9][0-9]-*.md"))
-                for page in [path, *lessons]:
-                    href = page.relative_to(root).as_posix()
-                    if href not in links:
-                        self.fail(f"README.md: missing link to {href}")
-                    if page != path:
-                        number = f"第 {int(page.name[:2])} 课" if name == "claude-code" else page.name[:5]
-                        targets.add(f"[{number}](../../{href})")
+        home = re.sub(r"<!--.*?-->", "", home, flags=re.S)
+        visible = "\n".join(
+            re.sub(r"(`+).*?\1", "", line) for _, line in visible_lines(home)
+        )
+        self.assertIn("## 教程目录\n", visible)
+        outline = visible.split("## 教程目录\n", 1)[1].split("\n## ", 1)[0]
+        entries = re.findall(r"(?<!!)\[[^\]]+\]\((docs/[^/]+/[^)#]*[0-9]{2}-[^)#]+\.md)\)", outline)
+        expected = []
+        for series, (prefix, numbers) in SERIES.items():
+            pages = sorted((root / "docs" / series).glob("*[0-9][0-9]-*.md"))
+            self.assertEqual(
+                [p.name[:len(prefix) + 3] for p in pages],
+                [f"{prefix}{number:02d}-" for number in numbers],
+                series,
+            )
+            expected.extend(p.relative_to(root).as_posix() for p in pages)
+        self.assertEqual(entries, expected)
 
-                group = ""
-                totals: dict[str, list[int]] = {}
-                counts = {label: [0] * 6 for label in ("功能", "案例", "合计")}
-                seen: dict[str, int] = {}
-                for row, line in visible_lines(path.read_text(encoding="utf-8-sig")):
-                    where = f"{path.name}:{row}"
-                    if line in {"## 功能", "## 案例"}:
-                        group = line[3:]
-                    if line.startswith(("| 功能 |", "| 案例 |", "| 合计 |")):
-                        label, *values = [s.strip() for s in line.strip("|").split("|")]
-                        self.assertNotIn(label, totals, where)
-                        self.assertEqual(len(values), 6, where)
-                        self.assertTrue(all(v.isdecimal() for v in values), f"{where}: invalid counts")
-                        totals[label] = [int(v) for v in values]
-                    if not line.startswith("| ["):
-                        continue
-                    fields = [s.strip() for s in line.strip("|").split("|")]
-                    self.assertEqual(len(fields), 5, where)
-                    item, old, current, target, evidence = fields
-                    self.assertIn(group, ("功能", "案例"), where)
-                    self.assertRegex(item, r"^\[[^\]]+\]\(https://[^/\s)]+(?:/[^\s)]*)?\)$", where)
-                    # A single official page may describe several distinct cases.
-                    if item in seen:
-                        self.fail(f"{where}: duplicate of line {seen[item]}: {item}")
-                    seen[item] = row
-                    if target not in targets:
-                        self.fail(f"{where}: incorrect lesson link {target}")
-                    self.assertTrue(evidence, f"{where}: missing evidence")
-                    self.assertIn(old, before, where)
-                    self.assertIn(current, after, where)
-                    for label in (group, "合计"):
-                        counts[label][before.index(old)] += 1
-                        counts[label][3 + after.index(current)] += 1
-                self.assertTrue(seen)
-                self.assertEqual(totals, counts, path.name)
+    def test_only_the_original_three_series_are_active(self):
+        docs = Path(__file__).resolve().parents[1] / "docs"
+        active = {p.name for p in docs.iterdir() if p.is_dir()
+                  and p.name != "openclaw" and any(p.glob("*[0-9][0-9]-*.md"))}
+        self.assertEqual(active, set(SERIES))
+        self.assertTrue((docs / "停止维护" / "openclaw" / "00-阅读指南.md").is_file())
 
 
 class OrderChecks(unittest.TestCase):

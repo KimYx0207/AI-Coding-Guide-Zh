@@ -24,27 +24,7 @@ jobs:
           node-version: '24'
       - name: Check links, Markdown, and synthetic exercises
         run: python tools/check_docs.py
-      - name: Check order conflicts and independent exercise variants
+      - name: Check the three course outlines, illustrations, and order exercises
         run: python -m unittest discover -s tools -p test_check_docs.py
       - name: Check AI Coding fixtures and evaluation boundaries
         run: node examples/ai-coding-lab/check.cjs
-      - name: Check DSH exercise and handover cases
-        run: node --test examples/dsh-lab/reconcile.test.cjs
-      - name: Check screening, catalog, and podcast exercises
-        run: node --test examples/dsh-lab/screening.test.cjs examples/codex-lab/lessons.test.cjs
-      - name: Verify the Antigravity starter and independent fix
-        run: node examples/antigravity-lab/verify.cjs
-      - name: Check the theater report against the historical log
-        run: node --test examples/antigravity-lab/report.test.cjs
-      - name: Check the Claude Code handover against the source notes
-        run: node --test examples/claude-code-lab/review.test.cjs
-      - name: Check the listening exhibition and field station examples
-        run: node --test examples/dsh-lab/exhibition.test.cjs examples/dsh-lab/processing.test.cjs examples/codex-lab/rangers.test.cjs
-      - name: Check the Grok Bot, Doubao and WorkBuddy exercises
-        run: node --test examples/office-lab/dw-cases.test.cjs examples/office-lab/gb-cases.test.cjs examples/office-lab/wb-cases.test.cjs
-      - name: Check island navigation and live scoring
-        run: node --test examples/antigravity-lab/harbor/harbor.test.cjs
-      - name: Check darkroom queues and delayed responses
-        run: node --test examples/claude-code-lab/darkroom/darkroom.test.cjs examples/claude-code-lab/darkroom/replay.test.cjs
-      - name: Check the Antigravity offline SDK exercises
-        run: python -B -X utf8 -m unittest discover -s examples/antigravity-lab/sdk -p test_lab.py

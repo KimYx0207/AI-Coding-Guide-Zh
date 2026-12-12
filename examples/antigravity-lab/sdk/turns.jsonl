@@ -1,8 +1,0 @@
-{"session":"S1","kind":"preview","text":"已收到六行"}
-{"session":"S2","kind":"preview","text":"目前看到 5 张"}
-{"session":"S3","kind":"result","payload":{"requests":6,"accepted":2,"seats":11}}
-{"session":"S1","kind":"result","payload":{"requests":6,"accepted":2,"seats":5}}
-{"session":"S2","kind":"cancel"}
-{"session":"S4","kind":"result","payload":{"requests":6,"accepted":2,"seats":5}}
-{"session":"S3","kind":"end"}
-{"session":"S1","kind":"end"}
