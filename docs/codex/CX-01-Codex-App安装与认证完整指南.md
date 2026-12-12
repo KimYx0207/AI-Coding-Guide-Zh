@@ -28,7 +28,23 @@ winget show --id 9PLM9XGG6VKS -s msstore
 
 ## 用一份文件确认它读到了正确目录
 
-在现有项目之外建一个空目录 `course-progress-lab`，只把 [progress.cjs](../../examples/progress-lab/progress.cjs) 和 [progress.test.cjs](../../examples/progress-lab/progress.test.cjs) 复制进去。已经做过 Claude Code 练习时，请给这次练习另建文件夹，别覆盖前一份成果。打开新目录，选择 **Local**，也就是直接使用本机文件。在 Windows 上，发送前按[官方说明](https://learn.chatgpt.com/docs/windows/windows-app)确认输入框下方选择了 **Ask for approval**，启用沙盒保护。沙盒会限制命令可以操作的范围。新建一条对话，输入下面的要求。
+### 先准备两份能互相核对的文件
+
+在教程仓库和现有项目之外建一个空目录 `course-progress-lab`，只把 [progress.cjs](../../examples/progress-lab/progress.cjs) 和 [progress.test.cjs](../../examples/progress-lab/progress.test.cjs) 复制进去。已经做过 Claude Code 练习时，请给这次练习另建文件夹，别覆盖前一份成果。
+
+如果你从 GitHub 打开这两个链接，先点文件页的 **Raw** 查看纯文本，再把代码复制到纯文本编辑器里，按原文件名保存。Windows 用户可以在文件资源管理器的「查看 → 显示」里打开「文件扩展名」。文件名结尾要是 `.cjs`，如果多了 `.txt`，先更正。保存整个网页会带进 HTML 标签，打开文件第一行就能看出来。
+
+```text
+course-progress-lab/
+  progress.cjs        计算进度的程序
+  progress.test.cjs   把实际结果和期望值逐一比较的测试
+```
+
+打开 `progress.test.cjs`，找到 `require('./progress.cjs')`。这里的 `./` 表示它要从自己所在的文件夹里找程序。两份文件一个留在下载目录、一个放在练习目录，下一课运行测试时就会报错。
+
+### 让 Codex 找出你手里的那一行
+
+回到桌面应用，打开 `course-progress-lab`，选择 **Local**，也就是直接使用本机文件。在 Windows 上，发送前按[官方说明](https://learn.chatgpt.com/docs/windows/windows-app)确认输入框下方选择了 **Ask for approval**，启用沙盒保护。沙盒会限制命令可以操作的范围。新建一条对话，输入下面的要求。
 
 ```text
 请只阅读 progress.cjs 和 progress.test.cjs。
@@ -36,9 +52,17 @@ winget show --id 9PLM9XGG6VKS -s msstore
 先不要改文件，也不要运行测试。
 ```
 
-你应该能在文件里找到 `progressPercent` 和 `(0, 0)`。如果它说找不到文件，先核对项目路径，再看文件名有没有被编辑器加上 `.txt`。如果回答给出了另一套函数名，请让它指出原文件中的那一行。
+你应该能在文件里找到 `progressPercent` 和 `(0, 0)`。打开测试文件，会看到一行以 `assert.equal(progressPercent(0, 0), 0` 开头。括号里前两个 0 表示完成数和总数，括号外的 0 是期望得到的进度。读到期望值只是找到了规则，程序目前能不能做到，要等下一课跑一次才知道。
 
-接下来要运行示例并查看改动，需要 Node.js 和 Git。在项目终端里分别运行下面两条命令。两条都能显示版本号后，就可以去下一课。
+如果手边还有一份已经修好的练习，单靠函数名分不出两份文件。请它再摘出计算进度的那一行，并说明计算之前有没有单独处理总数为 0 的情况。初始样例直接做除法。若看到一条提前返回 0 的判断，先看当前项目的完整路径，别在做过的副本上重复修复。
+
+![Windows 桌面应用的打开方式菜单，File Explorer 位于 GitHub Desktop 和 Git Bash 之间](images/windows-open-in.png)
+
+在 Windows 上，展开当前项目的「打开」菜单，选 **File Explorer**。上图截自 [OpenAI 的 Windows 使用说明](https://learn.chatgpt.com/docs/windows/windows-app)，可选的编辑器会随本机安装的软件变化。文件资源管理器打开后，先看地址栏里的完整路径，再看两个文件是否都以 `.cjs` 结尾。如果文件和路径都对，回答却给出了另一套函数名，请让它指出原文件中的那一行。
+
+### 在同一个目录检查运行工具
+
+Node.js 负责运行这两份程序，Git 负责记下改动前的样子。打开练习项目的终端，分别执行下面两条命令。
 
 ```bash
 node --version
@@ -46,6 +70,14 @@ git --version
 ```
 
 Windows 上可以从 [Node.js](https://nodejs.org/) 和 [Git](https://git-scm.com/downloads) 的官网安装缺少的工具。macOS 提示缺少 Git 或 `xcrun` 时，可运行 `xcode-select --install` 安装命令行工具。安装后重新打开桌面应用，让它重新读取系统查找程序的路径。
+
+两条都能显示版本号后，用下面这行做最后一次核对。它只打印当前目录和其中的文件名，不会运行练习程序。
+
+```bash
+node -e "console.log(process.cwd()); console.log(require('node:fs').readdirSync('.'))"
+```
+
+第一行的路径末尾应该是 `course-progress-lab`，下一行应能找到两份 `.cjs` 文件。如果只看到一个同名子文件夹，说明你站在练习目录的上一级。先进入那个子文件夹，或从应用重新打开正确目录，再核对一次。以后遇到「明明已经保存，助手却找不到」也可以先查这一点。
 
 ## 常见卡点
 

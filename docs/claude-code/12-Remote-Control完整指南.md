@@ -6,6 +6,10 @@
 
 如果准备关机，或者希望任务从远端仓库单独开始，先看[云端会话](https://code.claude.com/docs/en/claude-code-on-the-web)能否满足需求。本机修改、浏览器登录状态和本地服务不会自动跟过去。
 
+![手机把请求发到原电脑的 Claude Code 会话，测试在原目录运行，手机接收输出](../../images/claude-code/12-remote.png)
+
+图中往返的是请求和输出。手机能看到旧对话，却看不到新的执行结果时，先查电脑是否休眠、原会话是否还在运行。
+
 ## 先把正在做的任务接到手机上
 
 1. 在本机用 `claude --version` 核对版本。在 Claude Code 中用 `/status` 核对登录账号和组织。需要使用有远控权限的 claude.ai 账号，单独用 API 密钥登录无法启动远控。

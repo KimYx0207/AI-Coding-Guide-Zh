@@ -45,6 +45,8 @@ codex --sandbox read-only --ask-for-approval never
 
 ## 让脚本拿到一份可解析的报告
 
+前面的 `/presets`、`/model` 要在 Codex 的对话框里输入。下面以 `codex` 或 `node` 开头的命令都在系统终端里执行。如果刚才的对话还开着，可以另开一个终端，进入同一份练习目录。先确认当前目录里有 `progress.test.cjs`，再继续。
+
 `codex exec` 用于运行一次无需交互的任务。最简单的用法如下。
 
 ```bash
@@ -72,12 +74,47 @@ codex exec --sandbox read-only "只读 progress.test.cjs，列出已有测试的
 - `-o` 后的 `test-report.json` 是要写出的报告。模型在只读沙盒里工作，命令行本身仍会写文件，请先确认这个文件名没有被占用。
 
 ```bash
-codex exec --sandbox read-only --output-schema ./test-report.schema.json -o ./test-report.json "只读 progress.test.cjs，在 cases 中列出各测试，在 coversThreeOfEight 中说明是否已有 3/8 测例。"
+codex exec --sandbox read-only --output-schema ./test-report.schema.json -o ./test-report.json "只读 progress.test.cjs。按断言顺序在 cases 中逐条写成 完成数/总数=期望值，数字之间不留空格。在 coversThreeOfEight 中说明是否已有 3/8 测例。不要执行代码。"
 ```
 
 先看命令是否正常退出，再读取 `test-report.json`。原始测试只有四条，`coversThreeOfEight` 应为 `false`。如果你沿用第 2 篇做完第三轮的副本，这一项应该已经是 `true`。打开测试文件，对照报告里的每一项，检查是否有漏掉或凭空多出来的断言。
 
-`--json` 会向标准输出写入逐行的事件记录（JSONL），不能把整段输出当成最终的一个 JSON 对象。脚本遇到命令失败、缺少文件或解析错误时停止，不要继续沿用上次的结果。
+### 文件能解析，内容就一定对吗
+
+下面这份报告符合刚才规定的字段类型，仔细看却会发现一个矛盾。即使暂时没有登录 CLI，也可以把它另存为 `trial-report.json`，用 Node.js 做完这一段。
+
+```json
+{
+  "cases": ["2/4=50", "0/0=0", "4/4=100", "1/3=33"],
+  "coversThreeOfEight": true
+}
+```
+
+列表里没有 3/8，最后一行却说已经覆盖。要让后续脚本遇到这种矛盾就停下来，可以在练习目录新建 `verify-report.cjs`，加入下面几项针对这道题的检查。
+
+```javascript
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const report = JSON.parse(readFileSync(process.argv[2], 'utf8'));
+assert.ok(Array.isArray(report.cases), 'cases 应是数组');
+for (const item of report.cases) {
+  assert.match(item, /^\d+\/\d+=\d+$/, '用例应写成 完成数/总数=期望值');
+}
+const matches = report.cases.filter(item => item.startsWith('3/8='));
+assert.equal(report.coversThreeOfEight, matches.length > 0, '3/8 标记与用例列表不一致');
+for (const item of matches) assert.equal(item, '3/8=38', '3/8 应取 38');
+console.log('报告内部一致');
+```
+
+先运行 `node verify-report.cjs trial-report.json`。应该看到「3/8 标记与用例列表不一致」。只在这份试验报告里把 `true` 改成 `false`，再运行一次，应该能看到「报告内部一致」。还可以改回 `true` 并在数组里加入 `"3/8=37"`，观察它能否拦下另一种错误。
+
+现在用 `node verify-report.cjs test-report.json` 检查模型生成的那份报告。脚本只能发现列表和标记互相矛盾、格式不对，或 3/8 算错。若模型同时漏写了那条断言并把标记填成 `false`，它仍然会通过。这就是为什么还要打开源文件核对。真要检查程序行为，继续运行 `node progress.test.cjs`。
+
+### 放进自动流程前，先试一次失败
+
+再把报告文件名换成一个确实不存在的文件名，运行同一条检查。应看到 `ENOENT`。在 PowerShell 紧接着输入 `$LASTEXITCODE`，在 Bash 里输入 `echo $?`，应该能读到非零退出码。自动流程遇到这种情况就要停止，避免把上次留下的报告发出去。每次试跑可以用一个新的输出文件名，先看本次命令是否正常退出，再交给下一步。
+
+`--json` 会向标准输出写入逐行的事件记录（JSONL），不能把整段输出当成最终的一个 JSON 对象。要了解任务经过就读事件，要把最后的答案交给上面的检查脚本就读 `-o` 指定的文件。参见[官方非交互模式说明](https://learn.chatgpt.com/docs/non-interactive-mode)。
 
 ## 查改动、找任务、恢复对话
 

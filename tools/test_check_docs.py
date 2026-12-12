@@ -1,8 +1,22 @@
-"""Regression checks for the seven-row order exercise and its two variants."""
+"""Regression checks for course illustrations and the order exercise."""
 import unittest
 from pathlib import Path
 
-from tools.check_docs import check_orders
+from tools.check_docs import check_orders, visible_lines
+
+
+class IllustrationChecks(unittest.TestCase):
+    def test_claude_code_lessons_have_described_figures(self):
+        folder = Path(__file__).resolve().parents[1] / "docs/claude-code"
+        lessons = sorted(folder.glob("[0-9][0-9]-*.md"))
+        self.assertTrue(lessons, "No numbered Claude Code lessons found")
+        for lesson in lessons:
+            with self.subTest(lesson=lesson.name):
+                lines = visible_lines(lesson.read_text(encoding="utf-8-sig"))
+                figures = [line.strip() for _, line in lines if line.lstrip().startswith("![")]
+                self.assertTrue(figures, "Missing in-text illustration")
+                for figure in figures:
+                    self.assertRegex(figure, r"^!\[\s*[^\s\]][^\]]*\]\((?:<[^<>\s]+>|[^<>\s]+)\)$")
 
 
 class OrderChecks(unittest.TestCase):

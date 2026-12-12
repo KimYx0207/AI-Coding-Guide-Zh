@@ -31,6 +31,8 @@
 
 已经做过表格题？试试[独立核对两份发放率相同的报表](docs/doubao-work/DW-03-表格与汇报.md#独立练习核对资料发放表)。两份报告都写着 85%，但只有一份能对上原始记录。
 
+想看一次完整的核对过程，可以从[七行订单的逐笔图解](docs/claude-code/07-Skills定制完整指南.md#先把计算规则讲清楚)开始。已经会算合计了，再试试[座位总数正确、分组却有错的表](docs/grok-bot/GB-02-文件交接与复核.md#试一份每行都算得通的错表)。喜欢用程序验证，可以下载[展馆交班练习](examples/dsh-lab/README.md)，看看哪些图片需要重做、哪些还得等回执。
+
 打开订单表等单个材料后，可以点 GitHub 文件工具栏里的 **Download raw file** 下载原文件，也可以直接复制课程里的表格。
 
 前两项用的是[同一份代码](examples/progress-lab/README.md)。第一次运行时会看到 `NaN`，它表示算不出有效的数值。已经用 Claude Code 修过的读者，请为 Codex 另建一个目录，用原始文件[保存一次修改前的版本](docs/codex/CX-02-Codex-App桌面工作流完整指南.md#把练习目录交给-app)，才能对照两种工具各自改了什么。
@@ -117,7 +119,7 @@
 
 ## 版本与适用范围
 
-本版为 v5.9，修订于 2026 年 12 月 12 日。需要查找旧版的完整案例时，可以打开 [v5.6 历史目录](https://github.com/KimYx0207/AI-Coding-Guide-Zh/tree/cf095df7d05f74be15c6f72bb35f06f97b81d369/docs)。
+本版为 v5.10，修订于 2026 年 12 月 12 日。需要查找旧版的完整案例时，可以打开 [v5.6 历史目录](https://github.com/KimYx0207/AI-Coding-Guide-Zh/tree/cf095df7d05f74be15c6f72bb35f06f97b81d369/docs)。
 
 六个系列共 47 篇，另有编程练习速查卡和 Claude Code 导航卡。下面列出本次核对的版本或官方说明。安装版本、所在地区和团队设置都可能影响你看到的功能。
 
@@ -131,6 +133,8 @@
 | DeepSeek Harness | [0.2.2-rc.5](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5) | 本课按指定的开发者预览版本演示，需 Node.js 24.9.0 或更高版本 |
 
 **停止维护** · [OpenClaw 的 12 篇历史教程](docs/停止维护/README.md) 已单独归档。飞书侧栏原第 03 栏已移到这里，其他栏目保留原编号。文中的安装和安全配置保留了当时的写法，使用前请查阅[上游现行文档](https://docs.openclaw.ai/)。
+
+文中的产品操作图来自相应产品的官方资料，示例数据图按本课材料绘制。官方界面的文字和布局可能随版本变化。第三方产品截图及标识归各自权利人所有。
 
 ## 关于作者和配套项目
 

@@ -113,6 +113,10 @@ VS Code 用户可以先打开项目文件夹，在“终端 → 新建终端”�
 
 ![VS Code 编辑器右上角的 Claude Code 图标](<https://mintcdn.com/claude-code/ixJJjRL6jU0loJl0/images/vs-code-editor-icon.png?fit=max&auto=format&n=ixJJjRL6jU0loJl0&q=85&s=d06871283abe8fab813f7a5774b25be6>)
 
+点开后，先在左边的文件列表确认项目，再看右边的对话。下面这张[扩展示例图](https://code.claude.com/docs/en/vs-code)里，Claude 已经读取和写入了文件。做本章的只读练习时，如果它也准备执行 `Write`，先停下来核对要求。阅读文件只需要 `Read`。
+
+![VS Code 左侧是项目文件，中间是编辑区，右侧对话显示 Read 和 Write 操作](<https://mintcdn.com/claude-code/ixJJjRL6jU0loJl0/images/vs-code-extension-interface.jpg?fit=max&auto=format&n=ixJJjRL6jU0loJl0&q=85&s=2177da3ae90f8b9c30b54771df93968f>)
+
 无论从哪个入口启动，都先重复上面的只读练习。入口选对后，就可以[用真实的失败测试练一次修错](02-基础使用完整指南.md)。
 
 ---

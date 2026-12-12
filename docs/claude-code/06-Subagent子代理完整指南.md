@@ -106,6 +106,10 @@ const admitted = name => Boolean(roster.indexOf(name));
 
 ## 什么时候值得开 Agent Teams
 
+看这张[官方对照图](https://code.claude.com/docs/en/agent-teams)里的箭头。左边的子代理分别把结果交回主会话，刚才那道报名题就能这样查。右边的团队成员还有共享任务列表，可以直接把刚找到的证据交给另一位成员。
+
+![子代理向主会话汇报，Agent Teams 的成员还会互发消息并共享任务列表](<https://code.claude.com/docs/images/subagents-vs-agent-teams-light.png>)
+
 如果三个人要分别研究前端、接口和测试，发现冲突后还得彼此讨论，可以试试 [Agent Teams](https://code.claude.com/docs/en/agent-teams)。它是默认关闭的实验功能，会产生额外的模型用量。先在练习项目的 `.claude/settings.local.json` 合并下面的配置。
 
 ```json

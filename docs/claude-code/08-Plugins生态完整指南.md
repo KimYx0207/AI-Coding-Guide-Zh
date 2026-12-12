@@ -16,6 +16,10 @@
 
 在空的练习目录中创建以下两个文件。`.claude-plugin` 只放清单，`skills` 与它同级。插件名会加到命令前面，这样两个插件里的同名技能也容易区分。
 
+![清单和技能分属两个同级目录，清单里的插件名与技能所在的目录名组成调用命令](../../images/claude-code/08-plugin.png)
+
+读图时，从最下面的命令往回找。冒号左边取自 `plugin.json` 的 `name`，右边的 `hello` 对应 `SKILL.md` 所在的目录。把 `skills` 误放进 `.claude-plugin`，即使清单写对了，也可能找不到技能。
+
 `hello-world-plugin/.claude-plugin/plugin.json`
 
 ```json

@@ -1,0 +1,5 @@
+badge
+cover
+map
+panel
+poster

@@ -42,6 +42,21 @@ node examples/ai-coding-lab/reference.cjs code-diagnostics
 | 找不到 Node.js | 回到准备环境，核对安装记录和命令搜索路径。 |
 | 找不到文件 | 核对当前目录。第 2 篇只有两个文件的练习副本里没有这套题。 |
 
+### 提交号相同，结果还是不同
+
+本地和云端都说自己在同一个提交上，为什么一边把 L2 当成警告？先打开本地的 `cases.json`，搜 `code-diagnostics`。原始的 `input` 里，L1、L2、L3 的 `level` 依次为 `error`、`info`、`warning`。同一条记录的 `expected` 已经写着答案，单靠抄出答案不能证明云端真的运行了程序。
+
+请两边分别在仓库根目录运行下面两行。第一行检查当前文件和已提交版本之间的差异，第二行显示实际两份文件各自的内容编号，便于跨目录比较。
+
+```bash
+git diff HEAD -- examples/ai-coding-lab/cases.json examples/ai-coding-lab/reference.cjs
+git hash-object examples/ai-coding-lab/cases.json examples/ai-coding-lab/reference.cjs
+```
+
+假设本地第一行显示你把 L2 的 `info` 改成了 `warning`，云端第一行却没有输出。两边的版本号相同，实际参与计算的数据已经不同了。想核对已提交的一版，就在干净副本里重跑。想核对本机这份草稿，就先在本机完成验证。别为了让两个结果看起来一致，直接撤销自己还没保存到 Git 的改动。
+
+如果只有第二个内容编号不同，就先检查 `reference.cjs`。两个都相同，再比较执行命令、Node.js 版本和未加工过的终端输出。要是云端只交回一段解释，没有执行记录，先补那条记录，无需马上重建整套环境。
+
 换到真实项目，如果使用 npm 且仓库有匹配的 `package-lock.json`，可以依据项目说明用 `npm ci` 准备依赖。使用其他工具的项目按各自的锁文件和项目命令执行。把启动服务和检查就绪状态留给启动步骤，避免安装阶段一直等待。
 
 ## 云端修一次叫号错误，怎样证明改动有效
@@ -71,6 +86,18 @@ node -e "const {queue}=require('./queue.cjs'); const a=[12,3,3]; console.log(que
 ```
 
 应该依次看到 `[3, 3, 12]`、`[12, 3, 3]`、`[]`。中间那组如果也变了，说明程序连原始排队记录都改了。云端任务里的文件不会自动出现在你的本地项目里，接手前请核对你拿到的是哪一版。
+
+### 回到本机，先验收哪一份文件
+
+假如云端只回传了一个新建文件的列表，`git diff` 可能是一片空白。请它另报 `git status --short`，直接展开 `queue.cjs` 和 `queue.test.cjs` 的全部内容。在没有 Git 的临时目录里，直接取回两个文件即可。保存前先检查目标位置没有同名文件，再比较下面三种常见结果。
+
+| 重跑结果 | 还需要查什么 |
+|---|---|
+| 新测试在原程序上也通过 | 测试输入是否只有个位数？检查是否真的调用了待修的函数，以及断言写在了哪里。 |
+| 返回顺序正确，原数组也被重排 | 查是否去掉了 `[...tickets]`。排序会直接改动调用它的那个数组。 |
+| 重复的 3 只剩一个 | 查有没有在排序前去重。两张相同票号仍是两条排队记录。 |
+
+最后单独保存一条能在原程序上失败的检查。把 `assert.deepEqual(queue([10, 2, 7]), [2, 7, 10])` 留在测试文件里，下一次换实现就不用再从一段聊天记录里找当时的输入了。
 
 练习沿用 [OpenAI 云端事故排查案例](https://learn.chatgpt.com/use-cases/incident-to-tested-fix)中先复现再验证的做法，也参考了 [GitHub Copilot 的任务拆分建议](https://docs.github.com/en/copilot/tutorials/cloud-agent/get-the-best-results)。这里把业务现场换成虚构叫号台，限定只改一处，再留一道独立验收题。
 

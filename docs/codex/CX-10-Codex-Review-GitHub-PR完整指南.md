@@ -43,9 +43,31 @@ git diff --cached
 
 再次查看差异。你已经明确要求补测试，所以现在测试文件里应该有一条新增断言。要检查算法能否处理另一个小数边界，可以看 [Claude Code 第 10 章的完整计算过程](../claude-code/10-综合实战完整指南.md#一条专门防止改错的测试)。
 
+![Codex 在第 40 行新增内容下方展开一条审查意见，卡片标有优先级、问题位置和用户能看到的影响](images/review-finding.png)
+
+看这张[OpenAI 审查示例](https://learn.chatgpt.com/docs/code-review)。先读绿色区域第 40 行的 `TYppo`，再读下面的意见。审查者说这段多出来的文字会显示在网页上，还指出了文件和页面。这样你就可以打开对应页面，检查读者究竟能不能看到它。左边的 **P1** 只表示这条意见的优先级，不能替代这一步验证。
+
+### 同一条改动，怎样写成别人能复现的审查意见
+
+比较这两种反馈。「这里有精度风险」很难让作者判断该不该改。下面这条意见交代了触发条件、影响和检查办法，作者可以直接在自己的分支复查。
+
+> `progress.cjs` 的 `progressPercent` 先除后乘。传入 23 和 40 时，中间值是 57.49999999999999，最后得到 57。按进度看板的规则，57.5% 应显示 58%。建议保留 1/3 的断言，再加一条 23/40 的检查，修复后一起重跑。
+
+提交评论前先看最新改动。如果作者已经把公式改成了 `completed * 100 / total`，再贴这段旧反馈容易让人白跑一趟。此时要审查的是「新公式能处理约定的全部输入吗？」
+
+[原练习](../../examples/progress-lab/README.md)允许 JavaScript 能精确表示的非负安全整数。即使两个输入都在范围内，先乘 100 也可能丢掉精度。想核对这一点，可以直接在终端试算，不必给看板真的创建这么多任务。
+
+```bash
+node -e "const n=945755921747804, t=9007199254740991; console.log(n*100/t, Math.round(n*100/t)); console.log(200n*BigInt(n)-21n*BigInt(t))"
+```
+
+第一行得到 `10.5 11`。第二行用能精确计算整数的 `BigInt`，得到 `-11n`。为什么要算这个差？要判断完成比例是否达到 10.5%，把 `n / t` 与 `21 / 200` 比较就够了。差为负，真实比例还差一点才到 10.5%，应该取 10。若这条反例也适用，就把它补进检查，再按前面链接里的整数算法验证。项目若只允许几百项，要按实际约定判断这条意见是否值得阻止合并。
+
 ## 哪些操作会动到文件
 
 **Stage** 把选中的改动放进暂存区。**Unstage** 从暂存区移出改动，工作目录里的修改仍在。**Revert** 可能直接丢弃本地修改。撤销前检查文件来源，有别人的改动时只处理已确认的片段。切换目录后若应用要求取消原来的撤销确认，请回到正确目录重新检查。
+
+可以在自己的练习副本里做一次可撤回的操作。先确认暂存区为空，选择 `progress.cjs` 点 **Stage**，让新增测试留在未暂存区。分别运行 `git diff --cached --name-only` 和 `git diff --name-only`，你会在两处看到不同的文件。此时若只提交暂存区，下一位同事拿到的修复就缺少那条回归测试。选中刚才暂存的文件点 **Unstage**，再用 `git status --short` 确认文件仍在、修改也保留了。没有推送计划的读者可以停在这里。
 
 想让 Codex 帮忙找遗漏，可以用 `/review` 选择未提交改动或基础分支。请它先给出文件、行号、触发条件和实际影响。对照源码判断后再决定是否修复。
 
@@ -57,6 +79,16 @@ git diff --cached
 4. [App 26.1209](https://learn.chatgpt.com/docs/changelog) 可以在侧栏显示选项开启 **Recents**，找回最近打开的 PR。如果不想漏掉默认折叠的测试，在差异选项或 Code Review 设置里关闭 **Collapse test files by default**。
 
 **评论发出去的时机要特别留意。** 在聊天中起草的内容可以先修改。在 Summary 或 Changes 中点击发送，评论会立即发到来源平台。后面的 Submit review 用来提交评论、批准或要求修改等审查决定。操作说明见[官方 Code Review 文档](https://learn.chatgpt.com/docs/code-review)。
+
+### 用 GitHub 网页核对同一处修改
+
+有时同事给的是 GitHub 链接，你还没把仓库拉到电脑里。打开 PR，先确认标题和目标分支，再点 **Files changed**。在左侧搜索文件名，例如练习中的 `progress.cjs`。如果作者也改了测试，再找一次 `progress.test.cjs`。
+
+![GitHub 的 Files changed 页里，顶部齿轮打开 Diff view，可选统一或左右对照视图；左边能筛选文件](https://docs.github.com/assets/cb-109516/images/help/pull_requests/diff-settings-menu.png)
+
+[GitHub 官方操作图](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/reviewing-proposed-changes-in-a-pull-request)中，橙框内选了 **Split**。左边看修改前，右边看修改后。核对除法和乘法的顺序时，把两行放在一起读更直观。窄屏上选 **Unified**，删除行和新增行会排在上下两行。
+
+图里还勾选了 **Hide whitespace**，它会隐藏部分空白差异。审查 Python 缩进、配置文件层级或文本排版时，先取消勾选再查看。图右上角的 **Viewed** 只用来记住哪些文件看过了。读完实现，别忘了回到测试文件，看有没有能让旧代码出错的新例子。
 
 ## 准备自己的 PR
 

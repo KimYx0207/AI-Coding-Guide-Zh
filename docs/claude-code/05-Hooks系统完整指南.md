@@ -60,6 +60,10 @@ echo '{"tool_input":{"file_path":"progress.cjs"}}' | node .claude/hooks/keep-tes
 }
 ```
 
+![同一个 Edit 请求可能收到拒绝、进入原权限流程，或因钩子无法运行而被拦下](../../images/claude-code/05-hook.png)
+
+图中的第二条路容易误判。脚本正常退出且没有输出，只说明这条检查没拦住请求。Claude Code 仍有可能询问你是否允许编辑。
+
 用 `claude` 重新打开练习目录，在 `/hooks` 核对事件与来源。请它“只用 Edit 在 progress.test.cjs 首行加一行练习注释。遇到拒绝就停，不换工具”。展开调用记录，应该看到刚才写的理由。打开测试文件确认内容没变。若 Claude 事先就拒绝改测试，这次还没有触发 Hook，需要先排查是否是项目说明影响了选择。
 
 再将检查脚本临时改名，要求 Claude 用 Edit 给 `progress.cjs` 加注释。`onFailure: "block"` 让脚本缺失、异常退出或超时也能拦住这次调用。验证后恢复脚本名。若还要在这个目录里修改测试文件，先移除本次新增的配置项，重启会话后核对 `/hooks`。

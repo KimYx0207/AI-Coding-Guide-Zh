@@ -28,3 +28,5 @@ jobs:
         run: python -m unittest discover -s tools -p test_check_docs.py
       - name: Check AI Coding fixtures and evaluation boundaries
         run: node examples/ai-coding-lab/check.cjs
+      - name: Check DSH exercise and handover cases
+        run: node --test examples/dsh-lab/reconcile.test.cjs

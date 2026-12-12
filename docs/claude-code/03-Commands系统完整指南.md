@@ -10,6 +10,12 @@
 
 新建工作流建议用 Skill（技能）。一个技能有自己的目录，除了说明还可以带脚本和参考材料。如果旧项目已经用了 `.claude/commands/check-case.md`，先读原文件，没必要为了这节课重写。两种方式都能提供 `/check-case`，同名时技能优先。
 
+有两个项目的文件名都叫 `progress.cjs`，怎么避免在错误的目录里审查？如果你常在终端切换项目，可以输入 `/statusline`，请 Claude 在输入框下方显示当前目录名和 Git 分支。先检查它准备保存的脚本和设置。只想练习下面的命令，可以跳过这一步。
+
+![Claude Code 自定义状态栏显示项目 my-app 和分支 feature/auth](<https://mintcdn.com/claude-code/HDAmBwgbrZVk0pOt/images/statusline-git-context.png?fit=max&auto=format&n=HDAmBwgbrZVk0pOt&q=85&s=f13c190724d9ec7188c17cd2f98b7bf4>)
+
+[官方示例](https://code.claude.com/docs/en/statusline)中，`my-app` 是目录，`feature/auth` 是分支。你应该看到自己的项目名。练习目录还没有用 Git 管理时，分支这一项可以留空。
+
 ## 建一个只在你点名时运行的命令
 
 沿用第二章的练习目录即可。单独从这里开始，请只复制[两份练习文件](../../examples/progress-lab/README.md)，原版和修好的版本都能做本题。在练习目录里新建 `.claude/skills/check-case/SKILL.md`，把下面的内容完整写进去，保留文件头前后的分隔线。

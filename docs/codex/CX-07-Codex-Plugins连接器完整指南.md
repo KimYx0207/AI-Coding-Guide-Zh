@@ -16,6 +16,16 @@
 
 对照原页面和任务的工具记录。只答对标题还不够，公开网页也能查到标题。如果实际调用的是网页搜索，仍然没有验证连接器。私有仓库读不到时先检查组织审批和安装范围，别为了查一条记录开放全部仓库。
 
+### 已经能查到标题，为什么换个仓库就不行了
+
+假设你能看到自己练习仓库的第 12 号问题，却读不到团队仓库的第 12 号问题。先把两条链接并排放好。编号在各个仓库里单独计算，光说「第 12 号」可能拿到一条完全无关的记录。
+
+1. 用准备授权给插件的 GitHub 账号打开目标链接。网页也看不到时，先请维护者确认链接和账号，不用反复重装插件。
+2. 网页能打开时，核对 Codex 当前工作区绑定的 GitHub 账号。个人工作区里连过一次，不能说明团队工作区也能用。
+3. 账号一致，再看组织是否批准了这个集成、目标仓库是否在授权清单内。若响应里只有「未找到」，先记下这个结果。仅凭这句话无法判断是记录已删除还是访问受限。
+
+修正设置后还用原链接重试。看到结果，再选**同一仓库**里的另一条记录，要求它按原始链接区分两条记录。这样能排除它只是在重复第一次对话中已经出现的标题。练习到这里就可以结束，下一步适合想把自家工具交给同事的人。
+
 ## 升级后多看两个地方
 
 根据 [CLI 0.175.0](https://github.com/openai/codex/releases/tag/rust-v0.175.0)，插件可在 `plugin.json` 声明自动触发的 Hook。更新后如果出现新的脚本授权，先查看触发条件和执行内容。只读查询用不到的写操作无需批准。
@@ -26,80 +36,70 @@
 
 一个项目只需要共享一份操作说明时，直接用[CX-06 技能](./CX-06-Codex-Skills可复用工作流完整指南.md)的目录就够了。如果多项技能需要和外部工具一起安装，才需要维护插件及其分发目录。
 
-假设团队把插件放在仓库的 `plugins/` 目录，并用 `.agents/plugins/marketplace.json` 列出两个插件。
+用刚写好的审查技能做一次打包练习。新建空目录 `lesson-market`，放在教程副本之外。先不连 GitHub，也不放脚本。这样插件即使没装好，也能单独检查目录和技能文件。
+
+在 `lesson-market/.agents/plugins/marketplace.json` 写入下面的内容。这份索引告诉 Codex，这个来源下只有一个叫 `lesson-review` 的插件。
 
 ```json
 {
-  "name": "team-codex-plugins",
+  "name": "lesson-market",
+  "interface": { "displayName": "教程练习" },
   "plugins": [
     {
-      "name": "pr-review-pack",
-      "source": {
-        "source": "local",
-        "path": "./plugins/pr-review-pack"
-      },
-      "policy": {
-        "installation": "AVAILABLE",
-        "authentication": "ON_INSTALL"
-      },
-      "category": "Engineering"
-    },
-    {
-      "name": "docs-drift-pack",
-      "source": {
-        "source": "local",
-        "path": "./plugins/docs-drift-pack"
-      },
-      "policy": {
-        "installation": "AVAILABLE",
-        "authentication": "ON_USE"
-      },
+      "name": "lesson-review",
+      "source": { "source": "local", "path": "./plugins/lesson-review" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_USE" },
       "category": "Documentation"
     }
   ]
 }
 ```
 
-配置时注意三处。
+`AVAILABLE` 让人自行选择是否安装。`ON_USE` 表示需要认证的能力在使用时再请求授权。这份练习没有接入外部服务，查文档时用不到 GitHub 登录。
 
-- `source.path` 是相对 marketplace root 的路径。
-- `policy.authentication` 表达的是安装或使用时的认证时机。
-- `category` 是为了让人更容易浏览，而不是安全边界。
+接着在 `lesson-market/plugins/lesson-review/.codex-plugin/plugin.json` 写插件清单。本例采用 [OpenAI 仍支持的 Codex 清单格式](https://developers.openai.com/plugins/build/plugins)，方便已有项目沿用。同一插件里只放这一份清单，以免另一份根目录的 `plugin.json` 优先被读取。
+
+```json
+{
+  "name": "lesson-review",
+  "version": "0.1.0",
+  "description": "核对教程的操作步骤和样例。",
+  "skills": "./skills/"
+}
+```
+
+最后，把第 6 篇的 `check-lesson` 整个目录复制到插件的 `skills` 下。为了能分清两份技能，把**插件内的副本**目录名和 `SKILL.md` 开头的 `name` 都换成 `lesson-audit`。在技能正文末尾加一句「在报告开头写明本次核对的教程文件名」。保留原项目里的技能不动。
 
 ### 对照目录检查路径
 
-下面的目录从仓库根目录开始。
-
 ```text
-repo-root/
-  .agents/
-    plugins/
-      marketplace.json
-  plugins/
-    pr-review-pack/
-      .codex-plugin/
-        plugin.json
-      skills/
-        pr-review/
-          SKILL.md
-    docs-drift-pack/
-      .codex-plugin/
-        plugin.json
-      skills/
-        docs-drift/
-          SKILL.md
+lesson-market/
+  .agents/plugins/marketplace.json
+  plugins/lesson-review/
+    .codex-plugin/plugin.json
+    skills/lesson-audit/SKILL.md
 ```
 
-`marketplace.json` 告诉 Codex 去哪里找插件。每个插件仍要有自己的 `.codex-plugin/plugin.json` 清单，声明名称和所包含的能力。上例只展示目录和索引，创建完整插件时还要按[官方插件文档](https://developers.openai.com/codex/plugins/)补齐清单与实际文件。
+两处 `./` 的起点不同。先站在 `lesson-market` 里沿着 `source.path` 找插件，再站在 `lesson-review` 里沿着 `skills` 找技能。若把 `skills` 放进了隐藏目录 `.codex-plugin`，就会出现看得到插件、找不到技能的情况。
+
+在 `lesson-market` 里运行下面这条命令，按刚写的两处路径逐层读取。它只用 Node.js 自带的功能，不安装插件。
 
 ```bash
-codex plugin marketplace list
-codex plugin list
-codex plugin add --help
-codex plugin remove --help
+node -e "const entry=require('./.agents/plugins/marketplace.json').plugins[0]; const p=entry.source.path; const m=require(p+'/.codex-plugin/plugin.json'); console.log(entry.name,m.name,require('node:fs').readdirSync(p+'/'+m.skills+'/lesson-audit'))"
 ```
 
-前两条分别查看已配置的来源和插件。确认可信后，通过 `codex plugin marketplace add ./local-marketplace-root` 添加本地来源，将路径换成存放 `.agents` 的实际根目录。再按帮助里的名称格式安装要试用的插件。
+应该看到两次 `lesson-review` 和文件名 `SKILL.md`。如果报 JSON 解析错误，先查引号和结尾的逗号。若报找不到文件，核对当前目录和报错路径。这一步只检查文件能否对得上，插件能否被 Codex 识别还得实际试一次。
+
+回到 `lesson-market` 的上一级目录，运行 `codex plugin marketplace list`。确认没有同名来源后，再执行下面的命令。第一条会把这个本地目录加入配置，第二条用于核对列表。
+
+```bash
+codex plugin marketplace add ./lesson-market
+codex plugin list
+```
+
+在桌面 **Plugins** 里选「教程练习」来源，找到 `lesson-review` 并安装。也可以查看 `codex plugin add --help`，支持 `插件名@来源名` 的 CLI 可以用 `codex plugin add lesson-review@lesson-market`。任选一种方式。若团队策略不允许本地插件，到这里保留文件检查结果即可。
+
+回到教程副本，新建对话，明确选插件里的 `lesson-audit` 核对 `examples/progress-lab/README.md`。检查它选中的技能和报告开头。若看到的是 `check-lesson`，说明这次还在用项目原有的技能。完成练习后，可从原入口卸载刚装的插件，再从来源列表移除自己添加的 `lesson-market`，保留技能源文件。
 
 ## 停用时还要检查外部账号
 

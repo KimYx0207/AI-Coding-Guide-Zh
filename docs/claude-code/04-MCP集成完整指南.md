@@ -72,7 +72,11 @@
 
 ## 路线二，在本机写一个问候工具
 
-这个练习展示一次完整的工具调用。客户端先询问“你有哪些工具”，服务器用 `tools/list` 返回名称和参数格式。客户端随后用 `tools/call` 传入名字，服务器检查参数，返回文本。底层消息遵循 JSON-RPC（一种用 JSON 表达请求和响应的约定）。MCP 还可以提供资源和提示词，这次只声明工具。
+连接建立后，客户端先发出 `tools/list` 请求，服务器返回工具名称和参数格式。接着，客户端用 `tools/call` 指定 `hello_world`，传入名字“小林”。服务器检查参数，返回问候语。底层消息遵循 JSON-RPC（一种用 JSON 表达请求和响应的约定）。MCP 还可以提供资源和提示词，这次只声明工具。
+
+![客户端先列出工具，再把名字传给 hello_world，服务器返回问候语](../../images/claude-code/04-mcp.png)
+
+排查时沿箭头看。找不到 `hello_world`，先检查服务是否启动、工具有没有注册。如果能选中它，却只收到“请提供非空的名字”，就去看这次调用传了什么参数。
 
 准备一个装有受支持 Node.js 和 npm 的空练习目录。以下示例采用 [TypeScript SDK 的 v1 接口](https://github.com/modelcontextprotocol/typescript-sdk)，用 JavaScript 直接运行。安装会从 npm 下载依赖，请在允许安装软件的环境里操作。
 
