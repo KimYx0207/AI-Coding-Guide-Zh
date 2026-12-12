@@ -180,22 +180,35 @@ def check_examples(root, temporary_parent=None):
         results["initial_expected_failure"] = baseline.returncode != 0 and "NaN !== 0" in baseline.stderr and "AssertionError" in baseline.stderr
         if not results["initial_expected_failure"]:
             errors.append("Intentional NaN / zero failure was not reproduced")
-        with reference_directory(temporary_parent or Path(tempfile.gettempdir())) as temporary:
-            target_dir = Path(temporary)
-            for name in ("progress.cjs", "progress.test.cjs"):
-                shutil.copyfile(source_dir / name, target_dir / name)
-            fixed = original.decode("utf-8").replace("return Math.round((completed / total) * 100);", "if (total === 0) return 0;\n  return Math.round((completed / total) * 100);", 1)
+        with reference_directory(temporary_parent or Path(tempfile.gettempdir())) as target_dir:
+            shutil.copyfile(source_dir / "progress.test.cjs", target_dir / "progress.test.cjs")
+            fixed = original.decode("utf-8").replace(
+                "return Math.round((completed / total) * 100);",
+                """if (total === 0) return 0;
+  const scaled = BigInt(completed) * 100n;
+  const count = BigInt(total);
+  return Number((scaled + count / 2n) / count);""",
+                1,
+            )
             (target_dir / "progress.cjs").write_text(fixed, encoding="utf-8")
             passing = subprocess.run([node, "progress.test.cjs"], cwd=target_dir, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20)
             results["reference_exit_code"] = passing.returncode
             results["reference_stdout"] = passing.stdout.strip()
-            variant = subprocess.run([node, "-e", "const assert=require('node:assert/strict');const {progressPercent}=require('./progress.cjs');assert.equal(progressPercent(3,8),38);console.log('3/8 = 38');"], cwd=target_dir, capture_output=True, text=True, timeout=20)
+            variants = """
+                const assert = require('node:assert/strict');
+                const {progressPercent} = require('./progress.cjs');
+                for (const [done, total, expected] of [[3, 8, 38], [23, 40, 58], [29, 200, 15]]) {
+                    assert.equal(progressPercent(done, total), expected, `${done}/${total}`);
+                    console.log(`${done}/${total} = ${expected}`);
+                }
+            """
+            variant = subprocess.run([node, "-e", variants], cwd=target_dir, capture_output=True, text=True, timeout=20)
             results["variant_exit_code"] = variant.returncode
             results["variant_stdout"] = variant.stdout.strip()
             if passing.returncode or passing.stdout.strip() != "progress checks passed":
                 errors.append("The four original checks did not pass in the reference copy")
             if variant.returncode:
-                errors.append("The 3/8 = 38 variant did not pass")
+                errors.append(f"Progress rounding check failed: {variant.stderr.strip()}")
     results["original_unchanged"] = source.read_bytes() == original
     if not results["original_unchanged"]:
         errors.append("Intentional bug source changed during verification")
@@ -217,8 +230,8 @@ def check_examples(root, temporary_parent=None):
         for i, value in enumerate((1, received, refunded, received - refunded)):
             total[i] += value
     results["orders"] = {"raw_rows": len(rows), "duplicate_rows": len(rows) - len(unique), "pending": pending, "by_channel": totals, "total": [sum(t[i] for t in totals.values()) for i in range(4)]}
-    expected = sorted([[3, 320, 20, 300], [2, 230, 150, 80]])
-    if len(rows) != 7 or pending != ["B202"] or sorted(totals.values()) != expected:
+    expected = {"网站": [3, 320, 20, 300], "门店": [2, 230, 150, 80]}
+    if len(rows) != 7 or pending != ["B202"] or totals != expected:
         errors.append("Office CSV differs from documented 7-row exercise arithmetic")
     results["orders_variant_net_total"] = sum(t[3] for t in totals.values()) - 10
     results["errors"] = errors

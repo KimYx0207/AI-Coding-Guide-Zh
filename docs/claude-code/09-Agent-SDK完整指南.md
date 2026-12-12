@@ -6,7 +6,7 @@
 
 ## 先准备一个独立的练习目录
 
-把[进度计算练习](../../examples/progress-lab/README.md)的两份 `.cjs` 文件放进一个新目录。这里只分析教学样例，不要放入真实客户资料或密钥。
+把[进度计算练习](../../examples/progress-lab/README.md)的两份原始 `.cjs` 文件放进一个新目录，保留空列表错误。用过第 2 章修复版的读者，请保留那份副本。这次要观察程序如何报告一次未通过的检查。练习目录里不要放真实客户资料或密钥。
 
 下面两种语言选一种即可。示例会发起模型请求，按账号和供应商计费。通过已批准的凭据管理方式配置 `ANTHROPIC_API_KEY` 或组织使用的云端身份，别把密钥写进源文件、聊天或日志。具体要求见[官方快速入门](https://code.claude.com/docs/en/agent-sdk/quickstart)。
 
@@ -33,7 +33,8 @@ import asyncio
 from pathlib import Path
 
 from claude_agent_sdk import (
-    AssistantMessage, ClaudeAgentOptions, ResultMessage, TextBlock, query,
+    AssistantMessage, ClaudeAgentOptions, ResultMessage, TextBlock,
+    ToolResultBlock, ToolUseBlock, UserMessage, query,
 )
 
 
@@ -50,7 +51,7 @@ async def main():
         max_turns=5,
     )
     prompt = (
-        "请只读 progress.cjs，解释空列表和完成 3 项、共 8 项时的结果。"
+        "只读 progress.cjs 和 progress.test.cjs，指出空列表检查预计在哪一行失败。"
         "给出计算过程，说明哪些结论尚未通过测试验证。"
     )
     async for message in query(prompt=prompt, options=options):
@@ -58,6 +59,15 @@ async def main():
             for block in message.content:
                 if isinstance(block, TextBlock):
                     print(block.text)
+                elif isinstance(block, ToolUseBlock):
+                    agent = block.input.get("subagent_type", "")
+                    print("请求", block.name, block.id, agent)
+            if message.parent_tool_use_id:
+                print("来自子代理，关联调用", message.parent_tool_use_id)
+        elif isinstance(message, UserMessage) and isinstance(message.content, list):
+            for block in message.content:
+                if isinstance(block, ToolResultBlock):
+                    print("返回", block.tool_use_id, "报错" if block.is_error else "已返回")
         elif isinstance(message, ResultMessage):
             if message.is_error or message.subtype != "success":
                 raise RuntimeError(f"审查未完成，结束状态为 {message.subtype}")
@@ -88,7 +98,7 @@ import { query } from "@anthropic-ai/claude-agent-sdk";
 
 async function main() {
   const stream = query({
-    prompt: "请只读 progress.cjs，推导空列表和 3/8 的结果，不运行测试。",
+    prompt: "只读 progress.cjs 和 progress.test.cjs，指出哪条断言预计会失败。不运行测试。",
     options: {
       tools: ["Read"],
       allowedTools: ["Read"],
@@ -101,6 +111,14 @@ async function main() {
     if (message.type === "assistant") {
       for (const block of message.message.content) {
         if (block.type === "text") console.log(block.text);
+        if (block.type === "tool_use") console.log("请求", block.name, block.id);
+      }
+    }
+    if (message.type === "user" && Array.isArray(message.message.content)) {
+      for (const block of message.message.content) {
+        if (block.type === "tool_result") {
+          console.log("返回", block.tool_use_id, block.is_error ? "报错" : "已返回");
+        }
       }
     }
     if (message.type === "result") {
@@ -123,7 +141,9 @@ main().catch((error) => {
 
 ## 怎么判断结果对不对
 
-原始公式把完成数除以总数。两个数都是 0 时得到 `NaN`，而 3/8 乘以 100 是 37.5，四舍五入后是 38。自己再运行 `node progress.test.cjs`。原始版本应在空列表处报错，修复后应看到 `progress checks passed`。
+把同一个调用标识的“请求”和“返回”配成一对。只有请求时，还不能确认工具返回了内容。收到返回后，检查有没有报错，再看整个任务的结束状态。模型写了一段解释，并不能替代这几项记录。
+
+最后自己运行 `node progress.test.cjs`。原始程序在 `progressPercent(0, 0)` 处给出 `NaN`，期望值是 `0`。先核对这条断言，再回看模型给出的文件和行号。你运行测试得到了实际报错，模型之前只做了推断。
 
 试一个失败场景。在不含 `progress.cjs` 的目录里只放 Python 脚本再运行，程序应在调用模型前报出缺少文件。换回完整目录，用完模型轮数或出现错误时，即使已经打印了一段可读文字，调用程序也应该收到失败。
 
@@ -135,7 +155,7 @@ main().catch((error) => {
 
 ### 把审查交给专门的子代理
 
-下面是替换 Python 示例中 `options` 的片段。主程序仍然负责判断结束状态。把请求改成「请使用 formula-reader 检查 progress.cjs 的空列表行为」，再查看实际的工具调用，确认是否确实派出了子代理。
+沿用 Python 版的消息处理逻辑。把下面的导入放到文件开头，再用新的 `options` 替换 `main()` 里原有的设置，保持函数内原来的缩进。把 `prompt` 改为“请使用 formula-reader 只读检查 progress.cjs 的空列表行为，说明原因。不要运行测试。”
 
 ```python
 from claude_agent_sdk import AgentDefinition
@@ -156,7 +176,7 @@ options = ClaudeAgentOptions(
 )
 ```
 
-[子代理](https://code.claude.com/docs/en/agent-sdk/subagents)通过 `Agent` 工具调用，旧代码可能还写着 `Task`。并发数和耗时依赖工作量及运行环境，不按子代理数量推算加速倍数。
+再运行一次脚本。这次先找 `Agent` 请求（旧版也可能叫 `Task`），核对最后一列是不是 `formula-reader`。记下这一行的调用标识，用它查找子代理消息中的关联标识和最终的工具返回。若只有主助手直接调用 `Read`，就不能记为已委派。若返回报错，先看工具权限和剩余轮数，再决定是否重试。参见[官方子代理示例](https://code.claude.com/docs/en/agent-sdk/subagents)。
 
 ### 接入自定义工具和事件
 

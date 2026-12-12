@@ -28,7 +28,7 @@ winget show --id 9PLM9XGG6VKS -s msstore
 
 ## 用一份文件确认它读到了正确目录
 
-在现有项目之外建一个空目录 `course-progress-lab`，把[练习里的两份文件](../../examples/progress-lab/README.md)复制进去。打开这个目录，选择 **Local**，也就是直接使用本机文件。在 Windows 上，发送前按[官方说明](https://learn.chatgpt.com/docs/windows/windows-app)确认输入框下方选择了 **Ask for approval**，启用沙盒保护。沙盒会限制命令可以操作的范围。新建一条对话，输入下面的要求。
+在现有项目之外建一个空目录 `course-progress-lab`，只把 [progress.cjs](../../examples/progress-lab/progress.cjs) 和 [progress.test.cjs](../../examples/progress-lab/progress.test.cjs) 复制进去。已经做过 Claude Code 练习时，请给这次练习另建文件夹，别覆盖前一份成果。打开新目录，选择 **Local**，也就是直接使用本机文件。在 Windows 上，发送前按[官方说明](https://learn.chatgpt.com/docs/windows/windows-app)确认输入框下方选择了 **Ask for approval**，启用沙盒保护。沙盒会限制命令可以操作的范围。新建一条对话，输入下面的要求。
 
 ```text
 请只阅读 progress.cjs 和 progress.test.cjs。

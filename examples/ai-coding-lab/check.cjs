@@ -33,6 +33,8 @@ const rejects = [
 for (const [operation, input] of rejects) { assert.throws(() => solve(operation, input)); checks++; }
 assert.equal(solve('effective', {asOf:'2026-10-01',documents:[]}), null); checks++;
 assert.deepEqual(solve('acceptance', {checks:[{id:'a',status:'passed'}],required:['a']}), {accepted:true,missing:[]}); checks++;
+// 这组输入的百分比略小于 10.5，先用普通数字乘 100 也会误算成 10.5。
+assert.deepEqual(solve('progress', [{done:945755921747804,total:Number.MAX_SAFE_INTEGER}]), [10]); checks++;
 // CLI exit codes must distinguish passing, failing, malformed and unknown cases.
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-coding-lab-'));
 try {

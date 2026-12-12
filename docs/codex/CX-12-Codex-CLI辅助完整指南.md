@@ -11,7 +11,9 @@ codex login status
 codex exec --help
 ```
 
-如果第一条找不到程序，看[官方安装页](https://learn.chatgpt.com/docs/codex/cli)选择操作系统对应的安装方式。已有 Node.js 和 npm 的环境可选 `npm install -g @openai/codex`。Mac 也可用 `brew install --cask codex`。选一个渠道，以后沿用同一渠道更新。
+如果第一条找不到程序，请按[官方安装页](https://learn.chatgpt.com/docs/codex/cli)选择适合本机的方式。已有 Node.js 和 npm 的环境可选 `npm install -g @openai/codex`，Mac 也可用 `brew install --cask codex`。选择一个渠道，以后沿用同一渠道更新。安装后重新打开终端，确认能看到版本号。
+
+**第一次登录。** 若 `codex login status` 提示未登录，在终端运行 `codex login`。按提示在浏览器里选择账号，确认完成后回到终端，再运行 `codex login status`。如果已经登录，无需重复授权。组织使用统一认证或模型网关时，按管理员提供的方式接入。参见[官方身份验证说明](https://learn.chatgpt.com/docs/auth)。
 
 装过却没有找到预期选项时，Windows PowerShell 用 `Get-Command codex -All` 看路径，macOS 或 Linux 用 `type -a codex`。还可以运行 `codex doctor` 排查本地安装、配置和运行环境。分享诊断记录前，遮住账号、内部路径和服务地址。
 
@@ -69,7 +71,7 @@ codex exec --sandbox read-only "只读 progress.test.cjs，列出已有测试的
 codex exec --sandbox read-only --output-schema ./test-report.schema.json -o ./test-report.json "只读 progress.test.cjs，在 cases 中列出各测试，在 coversThreeOfEight 中说明是否已有 3/8 测例。"
 ```
 
-查看退出状态，再读取 `test-report.json`。原始练习的答案应是四项、`false`。完成变式题后，再用另一个文件名保存结果，确认它变成了 `true`。格式正确只能说明字段可读，仍要检查是否漏掉用例。
+先看命令是否正常退出，再读取 `test-report.json`。原始测试只有四条，`coversThreeOfEight` 应为 `false`。如果你沿用第 2 篇做完第三轮的副本，这一项应该已经是 `true`。打开测试文件，对照报告里的每一项，检查是否有漏掉或凭空多出来的断言。
 
 `--json` 会向标准输出写入逐行的事件记录（JSONL），不能把整段输出当成最终的一个 JSON 对象。脚本遇到命令失败、缺少文件或解析错误时停止，不要继续沿用上次的结果。
 

@@ -67,7 +67,11 @@ function solve(operation, input) {
     case 'progress': return input.map(row => {
       integer(row.done); integer(row.total);
       if (row.done > row.total) throw Error('Completed exceeds total');
-      return row.total === 0 ? 0 : Math.round(row.done / row.total * 100);
+      if (row.total === 0) return 0;
+      // 对非负数，加上半个分母再整除，避免 57.5% 被浮点误差压到 57%。
+      const scaled = BigInt(row.done) * 100n;
+      const count = BigInt(row.total);
+      return Number((scaled + count / 2n) / count);
     });
     case 'diagnostics': {
       const errors = [], warnings = [];

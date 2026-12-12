@@ -6,9 +6,11 @@
 
 ## 先用本机的 fakechat 试一次
 
-Channel 是能主动向运行中会话推送事件的 MCP 服务。普通工具调用由 Claude 发起，而这里的输入来自外部。部分插件还能把回复发回原平台。先用官方演示插件练习，就不用把真实账号和群消息带进来。
+Channel 能把外部事件主动送进正在运行的 Claude Code 会话，部分插件还能把回复发回原平台。官方演示插件 fakechat 在本机打开一个聊天页面，无需绑定真实群聊。处理消息时仍会调用模型并消耗额度。
 
-运行 `claude --version` 和 `bun --version` 检查环境。Bun 是这些官方插件使用的运行工具。如果找不到它，按 [Bun 安装说明](https://bun.sh/docs/installation)准备环境。再进入 Claude Code，用 `/status` 查看当前身份和组织。使用 API 密钥时，Channels 的认证支持和云端计划任务、远控的要求不同，分别检查对应入口。
+**先查账号，再装插件。** 在 Claude Code 里用 `/status` 核对登录方式。按 [Channels 官方说明](https://code.claude.com/docs/en/channels)，这项预览功能支持 claude.ai 账号和 Claude Console API 密钥。Team、Enterprise 和使用托管设置的 Console 组织需要管理员启用。使用 Amazon Bedrock、Google Cloud Agent Platform 或 Microsoft Foundry 时暂不支持，可以直接看后面的定时检查。
+
+回到系统终端，运行 `claude --version` 和 `bun --version`。官方插件用 Bun 执行脚本。找不到 Bun 时，请先按 [安装说明](https://bun.sh/docs/installation)准备环境。
 
 1. 在会话中打开 `/plugin`，核对官方市场里的 fakechat。确认来源和安装范围后输入下面这条命令。新版会直接按用户范围安装。
 
@@ -23,10 +25,10 @@ Channel 是能主动向运行中会话推送事件的 MCP 服务。普通工具�
 claude --channels plugin:fakechat@claude-plugins-official
 ```
 
-4. 打开 [fakechat 本地页面](http://localhost:8787)，如果插件提示使用了其他端口，按实际地址打开。发一条虚构消息「构建 42 已结束，结果为失败。只复述编号和状态，不执行命令」。
-5. 在终端查看来源为 `fakechat` 的事件，核对编号和状态。关闭会话后再发一条无关测试消息，确认应用不会继续依赖已经结束的会话。连接真实模型时会消耗额度。
+4. 打开 [fakechat 本地页面](http://localhost:8787)。如果插件提示使用其他端口，按实际地址打开。发送虚构消息「构建 42 已结束，结果为失败。请在这里回复编号和状态，不执行终端命令」。
+5. 先在终端找来源为 `fakechat` 的事件，再回浏览器看回复。收到事件说明消息进来了。浏览器也收到包含“42”和“失败”的回答，才说明两个方向都通了。
 
-没收到事件时，依次查看插件是否启用、启动参数里有没有这条 Channel、运行环境和端口是否可用、组织是否允许这类来源。不要为了测试跳过插件验证。
+终端没有事件，先看启动提示、插件启用状态、端口和组织允许的来源。只有终端收到消息，就看会话是否在等待批准使用 fakechat 的 `reply` 工具。核对来源和回复内容后再决定是否允许。练习结束后退出该会话。
 
 ## 换成真实消息平台
 

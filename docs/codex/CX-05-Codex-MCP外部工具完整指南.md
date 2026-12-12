@@ -6,7 +6,7 @@ MCP 是一套连接外部工具的协议。你配置好一个文档服务，Code
 
 ## 连接一个公开文档服务
 
-先看 [OpenAI Docs MCP](https://developers.openai.com/learn/docs-mcp) 列出的服务地址。在应用设置中找 MCP servers，确认没有同一服务后，按页面提示添加 HTTP 服务。也可以在装有 Codex 命令行的电脑上做同一件事，选一种方式就好。
+先看 [OpenAI Docs MCP](https://developers.openai.com/learn/docs-mcp) 列出的服务地址。桌面端在设置中找 MCP servers，确认没有相同服务后，按页面提示添加 HTTP 服务。在应用里确认可以看到该服务提供的工具后，请跳到下一节。也可以选择下面的命令行方式。终端找不到 `codex` 时，先看 [CX-12 的安装步骤](./CX-12-Codex-CLI辅助完整指南.md#先认清正在用的版本)。
 
 ```bash
 codex mcp list
@@ -25,7 +25,7 @@ codex mcp get openaiDeveloperDocs
 不要创建云端任务，不要上传仓库内容。
 ```
 
-现在自己运行 `codex --version` 和 `codex exec --help`。如果帮助里没有 `--cloud`，就把版本号与[CLI 0.175.0 发布说明](https://github.com/openai/codex/releases/tag/rust-v0.175.0)对照。该版本加入了这项能力。本次核对的 0.167.0 帮助没有这个选项，两种结果可以同时成立。
+只用桌面端时，打开 [CLI 0.175.0 发布说明](https://github.com/openai/codex/releases/tag/rust-v0.175.0)，检查助手给出的版本和用途。找到说明并指出这项功能从哪个版本开始支持，即可完成本题。装了 CLI 的读者再运行 `codex --version` 和 `codex exec --help`，检查本机能否使用。比如本次核对的 0.167.0 帮助里就没有 `--cloud` 选项。
 
 如果不再需要这个连接，先确认没有其他任务依赖它，再到设置里移除这次添加的服务，或运行 `codex mcp remove openaiDeveloperDocs`。不要移除练习开始前就存在的配置。
 

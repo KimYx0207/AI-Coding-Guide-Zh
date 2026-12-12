@@ -13,7 +13,7 @@ node --version
 node examples/ai-coding-lab/check.cjs
 ```
 
-第二条命令应该输出 `10 exercises; 57 checks passed. Offline fixtures, no model execution.` 这 57 项检查用的是虚构样例，验证练习材料和评分脚本是否正常。三个配套脚本都只用 Node.js 自带的功能，可以离线运行。
+第二条命令应该输出 `10 exercises; 58 checks passed. Offline fixtures, no model execution.` 这 58 项检查用的是虚构样例，验证练习材料和评分脚本是否正常。三个配套脚本都只用 Node.js 自带的功能，可以离线运行。
 
 ### 把自己算出的答案交给脚本
 
@@ -69,7 +69,7 @@ node examples/ai-coding-lab/evaluate.cjs orders-net .drafts/lab/my-orders/candid
 | LAB-04 | `orders-net` | 按整数分计算实收减退款 | 缺实收的订单列入 `pending`，不当作零 |
 | LAB-05 | `docs-effective` | 在指定日期选最新已生效正式文件 | 排除草稿及未来版本；同日版本冲突应报错 |
 | LAB-06 | `docs-evidence` | 核对每条结论所引用的文件和字段 | 只接受来源 ID、字段、值全部吻合的主张 |
-| LAB-07 | `code-progress` | 处理空任务和百分比取整 | 空列表返回 0，3/8 返回 38。完成数超过总数时应报错 |
+| LAB-07 | `code-progress` | 按输入顺序计算整数百分比，恰好半个百分点时向上取整 | 四组输入应返回 `[0, 38, 58, 15]`。完成数超过总数时应报错 |
 | LAB-08 | `code-diagnostics` | 分出错误与警告 | 保留原日志 ID；未知等级应报错 |
 | LAB-09 | `agent-plan` | 先安排被其他任务依赖的步骤 | 只排顺序，不执行任务。依赖缺失或循环时应报错 |
 | LAB-10 | `agent-acceptance` | 检查每项必需的验收结果 | `not_run`、失败及缺失均不能验收 |
@@ -81,7 +81,7 @@ node examples/ai-coding-lab/evaluate.cjs orders-net .drafts/lab/my-orders/candid
 | 01、02 整理待办 | 先把三条记录去重为两条，再去掉已完成的 A。B 的截止时间仍为 `null` | 给 B 再加一条状态不同的记录。第一步就应指出冲突，不能只保留最后一条 |
 | 03、04 计算净收入 | 先去掉重复的 O1，再计算实收减退款。检查上一节的金额和待核对清单 | 在去重后的副本里分别试退款超过实收、金额含小数分两种输入。程序都应报错 |
 | 05、06 给结论找出处 | 截至 2026 年 10 月 1 日，正式生效的是 v1。它写了价格，没写折扣，所以第一个说法有依据，第二个没有 | 把查询日改成 8 月 1 日，应返回 `null`。另造两份生效日相同、价格冲突的正式文件，程序应指出冲突 |
-| 07、08 修代码和读日志 | 先做[进度计算练习](../progress-lab/README.md)，再核对空列表与 3/8 的结果。样例日志里 L1 是错误，L3 是警告 | 让完成数为 9、总数为 8，检查程序是否拒绝。在另一份日志里添加未知级别，也应报错 |
+| 07、08 修代码和读日志 | 先做[进度计算练习](../progress-lab/README.md)。回到仓库根目录，运行 `node examples/ai-coding-lab/reference.cjs code-progress`，按顺序核对空列表、3/8、23/40 和 29/200。样例日志里 L1 是错误，L3 是警告 | 让完成数为 9、总数为 8，检查程序是否拒绝。在另一份日志里添加未知级别，也应报错 |
 | 09、10 区分计划和完成 | 先取资料，再写稿，最后审阅。示例中的业务检查尚未执行，所以 `accepted` 应为 `false`，`missing` 应包含 `business` | 让两个任务互相依赖，检查程序能否指出循环。再从结果里删去一项必需检查，确认仍不能通过 |
 
 每组的前后两题分别有自己的固定输入。把前一题的结果交给下一题之前，先核对字段是否齐全。例如，第 6 题除了第 5 题选出的来源，还需要待核对的两个说法。

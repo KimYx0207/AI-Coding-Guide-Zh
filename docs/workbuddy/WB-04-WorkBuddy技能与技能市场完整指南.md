@@ -8,11 +8,17 @@
 
 已有合适的技能，点安装并确认已启用，再回到任务里选中它。5.12.0 起，关掉的插件会从对话选项里隐藏。找不到刚装的技能，先回到管理页看开关。
 
+![WorkBuddy 技能市场，蓝框标出技能卡片上的安装按钮，页面右上角另有添加技能按钮](https://download.codebuddy.cn/web/docs/99630eb57ebbdf6f3eab6aa18deb5f6236bd8dee/docs/static/skill-install-plus.Cwc-dxdr.png)
+
+看 [WorkBuddy 官方技能手册](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market)截图里的两个加号。蓝框中的 **＋** 会安装卡片上的现成技能。跟着下文自己做“周报核对”时，点页面右上角黑色的 **＋ 添加技能**。
+
 如果你手里已有团队审核过的包，可以在技能页选择“添加技能 → 上传技能”。想按自己的流程做，选“创建技能”。部分版本还能通过“查找技能”描述需求，让它推荐候选项。导入前读一遍说明和附带脚本，特别留意会修改文件或上传资料的步骤。
 
 ## 做一个“周报核对”技能
 
-把下面这段作为创建要求。每周会变的是事实，把它们放在当次任务里。
+![选择创建技能后，WorkBuddy 在对话输入框中显示 skill-creator 和一段示例文字](https://download.codebuddy.cn/web/docs/99630eb57ebbdf6f3eab6aa18deb5f6236bd8dee/docs/static/skill-4.Ce9uwHkT.png)
+
+如果输入框和[官方创建示例](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market)一样，保留左边的 `skill-creator` 标签，把后面的示例文字换成下面这段创建要求。每周会变的是事实，把它们放在当次任务里。
 
 ```text
 技能名：周报核对
@@ -23,7 +29,7 @@
 缺少证据就标明待确认。只在对话中给草稿，不修改原件，不发送。
 ```
 
-保存后，新建任务，选择这项技能并附上[星桥记录](../../examples/office-lab/work-notes.md)。只说“请核对这份周报”。打开本轮的执行详情，看它是否用了指定技能。第一份结果应把 N5 的演示日期写成 9 月 16 日。
+保存后，新建任务，选择这项技能并附上[星桥记录](../../examples/office-lab/work-notes.md)。告诉它“请用‘周报核对’技能检查这五条记录，先列出待确认的事实，再起草周报”。打开这一轮的执行详情，看看它是否用了指定技能。演示改到了 9 月 16 日，筛选规则由谁确认还没有定下来。
 
 把记录复制一份，删去 N5，再开一个任务重试。如果结果里仍然有演示日期，检查技能示例是不是写死了日期，或新任务是否还引用旧文件。两次都能按材料变化，才值得把它交给同事。
 

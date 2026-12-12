@@ -93,7 +93,13 @@ claude auth status
 | 请求超时或证书报错 | 记录出错的域名和时间，核对网络、代理和单位证书，保留证书验证 |
 | 编辑器里找不到命令 | 重启编辑器，在集成终端重查路径，核对它运行在本机、WSL 还是远程主机 |
 
+<a name="第85部分模型配置安装后的进阶配置"></a>
+
+<a name="855-团队治理availablemodels默认模型别名映射"></a>
+
 ## 选模型时先看实际名称
+
+如果你在找旧版的团队模型设置，请看[第 11 章的供应商与模型范围](11-企业实战完整指南.md)。
 
 `/model` 用来查看或切换模型，`/status` 可核对本轮配置。`sonnet`、`opus` 这类简称会随供应商和版本变化。例如 [2.1.332](https://github.com/anthropics/claude-code/releases/tag/v2.1.332) 调整了部分云平台上的 Sonnet 别名和默认模型。要复现实验，记下模型的完整标识、供应商和推理强度。用 `claude --model <模型标识>` 启动前，先把尖括号和里面的文字换成自己可用的值。
 
@@ -102,6 +108,10 @@ claude auth status
 ## 在编辑器里接着做
 
 VS Code 用户可以先打开项目文件夹，在“终端 → 新建终端”运行 `claude`。想在侧栏看对话和改动，再按 [VS Code 指南](https://code.claude.com/docs/en/vs-code)核对扩展发布者并安装。使用 JetBrains 系列时，按 [JetBrains 指南](https://code.claude.com/docs/en/jetbrains)安装对应插件。会话里可用 `/ide` 检查连接。
+
+安装扩展后，打开一个文本文件。看下面这张[官方操作图](https://code.claude.com/docs/en/vs-code)，编辑器右上角黄框里的橙色图标就是 Claude Code 的入口。看不到时，先点一下文件正文，再检查扩展是否已启用。
+
+![VS Code 编辑器右上角的 Claude Code 图标](<https://mintcdn.com/claude-code/ixJJjRL6jU0loJl0/images/vs-code-editor-icon.png?fit=max&auto=format&n=ixJJjRL6jU0loJl0&q=85&s=d06871283abe8fab813f7a5774b25be6>)
 
 无论从哪个入口启动，都先重复上面的只读练习。入口选对后，就可以[用真实的失败测试练一次修错](02-基础使用完整指南.md)。
 

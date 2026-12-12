@@ -32,14 +32,16 @@ Codex 会先看用户目录里的说明，再沿项目根目录到当前工作�
 |---|---|---|
 | 先解释代码，别动项目 | 在当前任务选择只读权限 | 看任务显示的权限和文件状态。外部工具另查账号授权。 |
 | 可以改项目，写其他位置前要确认 | 使用工作区可写的沙盒，并核对审批策略 | 沙盒限定命令的操作范围。审批策略决定遇到限制后能否发起申请。 |
-| 遇到某类命令就要求确认 | 用下文的 Rules 匹配参数前缀 | 分别试一个应匹配和一个不应匹配的例子。 |
+| 某类命令申请在沙盒外执行时需要确认 | 用下文的 Rules 匹配参数前缀 | 先查匹配结果，再查本次任务有没有加载规则。 |
 | 每次调用特定工具前都要检查参数 | 评估同步执行的 Hook | 用无副作用的任务分别验证允许、拒绝和脚本失败时的表现。 |
 
 自动审批启用时，审查程序会根据当前任务授权评估具体动作。App 26.1204 起，连续拒绝导致本轮停止时，界面会尽可能显示最后被拦下的动作和原因。先核对路径和权限，再决定缩小操作还是请管理员处理。详见[更新记录](https://learn.chatgpt.com/docs/changelog)。
 
 ## 命令规则到底能拦住什么
 
-以下示例使用 Codex 内置的 `prefix_rule`。先读两条规则中的 `match` 和 `not_match`，它们分别列出了应该匹配和不应该匹配的命令样本。练习时不用真的推送代码。
+如果只想让桌面应用记住项目约定，读到这里就可以去 [CX-05](./CX-05-Codex-MCP外部工具完整指南.md)。下面的规则练习需要 Codex 命令行工具，简称 CLI。如果终端里找不到 `codex`，先按 [CX-12](./CX-12-Codex-CLI辅助完整指南.md#先认清正在用的版本) 安装。
+
+Codex 的命令规则用于判断能否在沙盒外执行命令。下例用 `prefix_rule` 从头匹配命令参数。`match` 和 `not_match` 分别列出应该匹配和不应该匹配的样本。只检查规则，练习中不需要真的推送代码。
 
 ```text
 # .codex/rules/default.rules
@@ -63,14 +65,20 @@ prefix_rule(
 
 第一条匹配以 `git push` 开头的参数，要求确认。第二条更严格，但它只认紧跟在 `push` 后的强制选项。`git push origin main --force` 因此只会命中第一条。要全面禁止推送，还要在仓库服务器上设置写权限和分支保护。
 
-在独立练习项目中保存为 `.codex/rules/default.rules`，用[官方规则说明](https://developers.openai.com/codex/rules/)里的 `codex execpolicy check` 核对匹配结果。先用 `--help` 确认当前版本支持该检查。例如，以下两条命令只检查规则，预期结果依次是 `prompt` 和 `forbidden`。
+在独立练习项目中保存为 `.codex/rules/default.rules`。先执行 `codex execpolicy check --help` 确认当前版本支持检查。下面两条命令仅读取指定的规则文件进行匹配，预期结果依次为 `prompt` 和 `forbidden`。
 
 ```bash
 codex execpolicy check --rules .codex/rules/default.rules -- git push origin main --force
 codex execpolicy check --rules .codex/rules/default.rules -- git push --force origin main
 ```
 
-如果把规则设成 `allow`，匹配的命令可能在沙盒外运行，务必检查后续参数允许做什么。
+**怎样确认这次任务真的用了规则？** 两条命令只证明这份文件能匹配样本。Codex 启动时才会扫描规则目录。请先审查项目里的配置，只信任来源和内容都确认过的项目，保存后重启 Codex。未受信任的项目层不会加载本地规则。参见[官方规则说明](https://learn.chatgpt.com/docs/agent-configuration/rules)。
+
+想在练习项目里观察实际效果，可以临时追加下面这一条，重启后请助手尝试在沙盒外运行 `git --version`。若当前环境允许发起这种请求，查看记录里是否出现“练习规则”。如果命令在沙盒内执行，或者组织策略已经挡住了请求，这次就没有验证到这条规则。不要为了验证而放宽权限。练完只撤去刚加的一行，再重启。
+
+```text
+prefix_rule(pattern = ["git", "--version"], decision = "forbidden", justification = "练习规则。请在沙盒内查看 Git 版本。")
+```
 
 ## 配置文件与权限方案
 
@@ -88,6 +96,9 @@ network_proxy = true
 description = "Project editing with narrow network access."
 extends = ":workspace"
 
+[permissions.project-edit.filesystem]
+glob_scan_max_depth = 3
+
 [permissions.project-edit.filesystem.":workspace_roots"]
 "**/*.env" = "deny"
 "src/generated/**" = "read"
@@ -101,24 +112,50 @@ enabled = true
 "tracking.example.com" = "deny"
 ```
 
-这个方案从工作区权限开始，限制匹配的 `.env` 文件，把生成目录设为只读。域名规则依赖命令使用的网络代理，不能由此推断浏览器、插件和外部服务也受同一组域名控制。改完后重开任务，先查启动告警，再用不含真实数据的样例验证。
+这个方案把生成目录设为只读。域名规则依赖命令使用的网络代理，浏览器、插件和外部服务的权限需要单独核实。改完后重开任务，先查启动告警，再用练习文件验证。
+
+**为什么有的文件后来又能读到了？** 在 Linux、WSL 和采用 MXC 或 `elevated` 的原生 Windows 沙盒中，Codex 会在每个受限进程启动时找出符合拒读规则的路径。运行中的进程不会自动补上后来新建的文件。示例的扫描深度上限为 3，实际需要覆盖哪些目录，应按项目结构确认。只有几份固定文件时，直接列出路径更容易核对。参见[文件访问限制](https://learn.chatgpt.com/docs/permissions)。
+
+可以在练习目录里先创建 `sample.env`，只写入 `DEMO=1`。用新启动的受限命令试读它，再读一份普通文本作对照。若两份文件都读不到，先查路径和当前任务的权限。涉及真实密钥时，请使用团队指定的凭据管理方式。
 
 ## 需要运行检查脚本时再用 Hooks
 
-Hook 是发生指定事件时运行的处理程序。例如下面的 `.codex/hooks.json` 片段演示在 Bash 工具执行前调用策略脚本。它假设你已经有经过审查的脚本，并从仓库根目录启动。这里只展示配置格式，示例没有附带脚本。
+Hook 是指定事件发生时执行的程序。这里演示 `PreToolUse`，让 Codex 在运行终端命令前先调用一个脚本。只在独立练习仓库里操作，已有同名文件时不要覆盖。下面三条测试命令只会输出一行练习文字。
+
+先在项目根目录新建 `.codex/check-demo.cjs`。用 Node.js 读取 Codex 传入的命令，只对练习标记作判断。
+
+```javascript
+const { readFileSync } = require('node:fs');
+const event = JSON.parse(readFileSync(0, 'utf8'));
+const command = event.tool_input.command;
+if (command.includes('LESSON_STOP')) {
+  console.error('练习已拦下这条命令');
+  process.exitCode = 2;
+} else if (command.includes('LESSON_ERROR')) {
+  throw new Error('模拟检查脚本出错');
+}
+```
+
+在项目根目录的 PowerShell 或 Bash 里先单独试一次。这一行只把模拟输入交给脚本。看到“练习已拦下这条命令”后，在 PowerShell 用 `$LASTEXITCODE`、Bash 用 `echo $?` 查看退出码，预期是 `2`。
+
+```bash
+echo '{"tool_input":{"command":"echo LESSON_STOP"}}' | node .codex/check-demo.cjs
+```
+
+确认脚本可用后，在 `.codex/hooks.json` 里写入下面的配置。请从练习仓库根目录启动 Codex。
 
 ```json
 {
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash",
+        "matcher": "^Bash$",
         "hooks": [
           {
             "type": "command",
-            "command": "python3 .codex/hooks/pre_tool_use_policy.py",
+            "command": "node .codex/check-demo.cjs",
             "timeout": 30,
-            "statusMessage": "Checking command policy"
+            "statusMessage": "核对练习命令"
           }
         ]
       }
@@ -127,7 +164,17 @@ Hook 是发生指定事件时运行的处理程序。例如下面的 `.codex/hoo
 }
 ```
 
-实际使用时，核对脚本路径、解释器、超时和当前工具名。启用前先看它会接收和记录哪些数据。异步处理程序适合发通知，无法拦截触发它的动作。CLI 0.175.0 开始，插件也可在 `plugin.json` 中声明 Hook，安装插件时也要检查。参见[事件和返回格式](https://developers.openai.com/codex/hooks)和[插件变化](https://github.com/openai/codex/releases/tag/rust-v0.175.0)。
+先检查项目里的配置和脚本，确认可信后再信任项目。进入 CLI，输入 `/hooks` 核对来源、执行命令和工作目录，审阅并信任这条定义。桌面端也可在 **Settings → Hooks** 检查。普通项目中新加或改过的定义在重新审阅前可能被跳过。
+
+请 Codex 分三次原样执行下列命令，每次只试一条，遇到拦截不要重试。查看实际工具记录，区分命令输出和助手复述。
+
+| 命令 | 看哪条记录 |
+|---|---|
+| `echo LESSON_OK` | 脚本正常退出，命令仍须符合会话原有权限。 |
+| `echo LESSON_STOP` | 脚本以 2 退出，看到拒绝原因，命令没有执行。 |
+| `echo LESSON_ERROR` | 看到脚本异常。检查命令是否仍然执行，不能把脚本出错当成拒绝。 |
+
+这个脚本只识别练习标记。检查报错或超时可能让操作继续，实际项目还要依靠沙盒与服务端权限。练完可在 `/hooks` 中停用这条定义。参见[事件和返回格式](https://learn.chatgpt.com/docs/hooks)。CLI 0.175.0 起插件也可以[声明 Hook](https://github.com/openai/codex/releases/tag/rust-v0.175.0)，安装插件时同样要审阅。
 
 ## 项目约定和个人记忆分开管理
 

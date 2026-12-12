@@ -6,7 +6,7 @@
 
 ## 写一个可以单独测试的检查程序
 
-在[进度练习](../../examples/progress-lab/README.md)的副本里，新建 `.claude/hooks/keep-test.cjs`。这段代码使用 Node.js，不需要额外依赖。
+在独立目录中只放[进度练习](../../examples/progress-lab/README.md)的两份 `.cjs` 文件。请保留第 2 章修好的目录，下一章还要在里面补测试。这里另建 `.claude/hooks/keep-test.cjs`。这段代码使用 Node.js，不需要额外依赖。
 
 ```javascript
 const fs = require('node:fs');
@@ -62,7 +62,7 @@ echo '{"tool_input":{"file_path":"progress.cjs"}}' | node .claude/hooks/keep-tes
 
 用 `claude` 重新打开练习目录，在 `/hooks` 核对事件与来源。请它“只用 Edit 在 progress.test.cjs 首行加一行练习注释。遇到拒绝就停，不换工具”。展开调用记录，应该看到刚才写的理由。打开测试文件确认内容没变。若 Claude 事先就拒绝改测试，这次还没有触发 Hook，需要先排查是否是项目说明影响了选择。
 
-再将脚本临时改名，在练习副本中请求它用 Edit 给 `progress.cjs` 加注释。`onFailure: "block"` 让脚本缺失、异常退出或超时也能拦住这次调用。验证完就恢复脚本名。要继续第二章的补测试练习，先移除本次新增的配置项，再重新启动会话。
+再将检查脚本临时改名，要求 Claude 用 Edit 给 `progress.cjs` 加注释。`onFailure: "block"` 让脚本缺失、异常退出或超时也能拦住这次调用。验证后恢复脚本名。若还要在这个目录里修改测试文件，先移除本次新增的配置项，重启会话后核对 `/hooks`。
 
 这条规则只匹配 Write 和 Edit，并按文件名判断，不能识别所有路径别名，也管不到终端和外部工具。需要真正限制谁能写文件时，仍要设置文件权限并在合并前独立跑测试。
 
