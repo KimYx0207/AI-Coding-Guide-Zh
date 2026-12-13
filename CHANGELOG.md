@@ -4,64 +4,17 @@
 
 ---
 
-## 2026-12-12 · 恢复三个系列的原有章节
+## [v5.13] - 2026-12-13
 
-- 恢复 Claude Code 01–13、Codex CX-01–CX-14、WorkBuddy WB-00–WB-10 共 38 篇，保留原有章节顺序、操作步骤、示例和排错说明。新版入口、版本差异和配图放回对应步骤。
-- 撤下后来增加的专题、扩展课、对照索引和专用练习。保留[原课材料](examples/README.md)、速查卡和[停止维护的 OpenClaw 文章](docs/停止维护/README.md)。
-- 以下 v5.8 至 v5.12 记录中的课程链接指向各自的历史快照，当前课程以[首页目录](README.md#教程目录)为准。
+### Claude Code、Codex 和 WorkBuddy 中文教程
 
-## [v5.12] - 2026-12-12
+三套教程共 38 篇，配有 47 张图。沿用原来的章节顺序，在对应步骤中更新了操作界面、版本差异、代码示例和排错方法。
 
-七套教程从 73 篇增加到 144 篇，正文共配 167 张图。用[官方功能与案例索引](https://github.com/KimYx0207/AI-Coding-Guide-Zh/blob/8a9754c6869390ce5f4801af0f81fac74a7545f2/examples/official-index/README.md)可以从官方原文直接找到中文练习和核对方法。
+- [Claude Code](README.md#claude-code) 共 13 篇。更新安装与登录说明、常用命令、MCP 配置和工作流示例。
+- [Codex](README.md#codex) 共 14 篇。补充桌面应用和命令行的版本差异，修正插件和事件订阅文档的链接。
+- [WorkBuddy](README.md#workbuddy) 含阅读指南共 11 篇。更新插件市场、资料库、定时任务、多端协同和用量查询的操作说明。
 
-- Grok Bot 补了触发条件和通知判断。豆包工作把飞书 AI 同事的 15 种事件放到实际任务里讲。DSH 分开讲解不同版本的会话交接、连接器和办公文件处理。
-- Claude Code 用暗房订单练习插件、测试和协作。Codex 用巡护记录练习评估。WorkBuddy 补了报价和对外文案的分工。Antigravity 增加港口调度和 SDK 练习。
-- 索引逐项标明哪些内容可以跟做，哪些只需查阅，以及哪些需要特定账号、权限或外部服务。
-
-## [v5.11] - 2026-12-12
-
-### 新增 26 篇，包含 Google Antigravity 全部 11 课
-
-- 七个系列共 73 篇，正文配有 92 张图。[Antigravity](https://github.com/KimYx0207/AI-Coding-Guide-Zh/blob/747ddde22b7f81185b0282f9a98a05cacd795ae4/docs/antigravity/AG-01-选对入口和项目.md) 从选座投诉讲到浏览器复测、并行调查和任务交接。运营读者可以直接做[报名简报](https://github.com/KimYx0207/AI-Coding-Guide-Zh/blob/747ddde22b7f81185b0282f9a98a05cacd795ae4/docs/antigravity/AG-10-办公数据与调研.md)，按岗位选题请看[案例地图](https://github.com/KimYx0207/AI-Coding-Guide-Zh/blob/747ddde22b7f81185b0282f9a98a05cacd795ae4/docs/antigravity/AG-11-官方案例实战地图.md)。
-- Claude Code 增加[批量核对交接单](https://github.com/KimYx0207/AI-Coding-Guide-Zh/blob/747ddde22b7f81185b0282f9a98a05cacd795ae4/docs/claude-code/14-命令行批量核对.md)和[只撤回一轮修改](https://github.com/KimYx0207/AI-Coding-Guide-Zh/blob/747ddde22b7f81185b0282f9a98a05cacd795ae4/docs/claude-code/15-撤回修改与浏览器复测.md)。Codex 的[播客章节定位器](https://github.com/KimYx0207/AI-Coding-Guide-Zh/blob/747ddde22b7f81185b0282f9a98a05cacd795ae4/docs/codex/CX-15-播客章节定位器.md)另附九秒预告片，检查修复能不能跨样本使用。
-- DSH 加入排片、技能、分工、提醒和评审事件五课。Grok Bot 增加接待安排、收货核对和供应商调研。豆包工作新增活动筛选、改稿与互动排班。WorkBuddy 增加三场会议的交接练习。
-- [练习目录](https://github.com/KimYx0207/AI-Coding-Guide-Zh/blob/747ddde22b7f81185b0282f9a98a05cacd795ae4/examples/README.md)列出原始材料和对应课文。新增的自动检查覆盖插图说明、原始故障、参考修复、错位的交接结果和故意跳过的用例。
-
-## [v5.10] - 2026-12-12
-
-### 对照界面跟着做，再拿原始材料检查结果
-
-- Claude Code 的 13 篇都有图。第一次打开扩展时可以对照完整窗口。运行测试前，先分清一次性授权和记住规则。第 7 篇按七行订单复算净收入，第 9 篇把失败与重试按调用标识配对。
-- Codex 补上工作树、远程连接、权限和审查操作图。WorkBuddy 的 10 篇实操课补了界面指引，带着读者检查报表、知识库引用和自动任务。
-- Grok Bot 加入登记更正、错位的座位和过期的巡检表。豆包工作配了一份有公式和图表的练习工作簿。DSH 从六行日志练到五张图的交班清单，提供可以离线运行的核对程序。
-
-## [v5.9] - 2026-12-12
-
-### 先做练习，再对照答案
-
-- [资料发放表](https://github.com/KimYx0207/AI-Coding-Guide-Zh/blob/d8b2944927d1a6099236b11a0db31c3253af1983/docs/doubao-work/DW-03-表格与汇报.md#独立练习核对资料发放表)里，两份报表都写着 85%，发出份数却相差一倍。先核对重复行与合计行，再改一格，判断什么时候应该暂停报数。
-- [Grok Bot](https://github.com/KimYx0207/AI-Coding-Guide-Zh/blob/d8b2944927d1a6099236b11a0db31c3253af1983/docs/grok-bot/GB-02-文件交接与复核.md) 先让复核者独立计算，再生成结果文件。[豆包工作](https://github.com/KimYx0207/AI-Coding-Guide-Zh/blob/d8b2944927d1a6099236b11a0db31c3253af1983/docs/doubao-work/DW-02-飞书资料与出处.md)先看会议纪要，再补现行规定。[DSH](https://github.com/KimYx0207/AI-Coding-Guide-Zh/blob/d8b2944927d1a6099236b11a0db31c3253af1983/docs/dsh/DS-02-文件审查与验证.md) 新增报名表导出题，先自行判断，再运行脚本验证。
-- Claude Code 的 SDK 练习按语言分流，补齐缺文件和读取失败的检查。Codex 说明了跨课使用副本时怎样保留修改前的版本。WorkBuddy 增加同号订单冲突练习和下一课的准备提示。
-
-### 更正检查程序
-
-- 订单编号首尾多出空格时，练习脚本会报错。配套检查核对表头和冲突记录，并从原表分别复算两种变式。
-- [编程练习](https://github.com/KimYx0207/AI-Coding-Guide-Zh/blob/d8b2944927d1a6099236b11a0db31c3253af1983/examples/ai-coding-lab/README.md)修正了来源编号缺失、字段类型错误时的误判，统一处理带 UTF-8 文件头的输入。10 道练习对应 73 项离线检查。另有 3 项 Python 订单测试。
-
-## [v5.8] - 2026-12-12
-
-### 新增三套实战课
-
-- [Grok Bot](https://github.com/KimYx0207/AI-Coding-Guide-Zh/blob/8eaba5138449363d4bfb448adf5a02dcb85f8fb1/docs/grok-bot/GB-01-第一次交办任务.md)从失物登记开始，接着练习文件交接、独立复核与例行任务。
-- [豆包工作](https://github.com/KimYx0207/AI-Coding-Guide-Zh/blob/8eaba5138449363d4bfb448adf5a02dcb85f8fb1/docs/doubao-work/DW-01-从记录到交接单.md)涵盖个人和企业入口、飞书文档取证，以及从活动表格做一页汇报。
-- [DeepSeek Harness](https://github.com/KimYx0207/AI-Coding-Guide-Zh/blob/8eaba5138449363d4bfb448adf5a02dcb85f8fb1/docs/dsh/DS-01-启动与配置.md)以开发者预览版 0.2.2-rc.5 为例，介绍本机工作区、乱序日志和执行轨迹。六个系列现在共 47 篇，另有 12 篇 OpenClaw 历史原文。
-
-### 改正答案，补齐练习步骤
-
-- 修正了百分比参考程序在 23/40 和 29/200 上少算 1 个百分点的问题。第 7 题的固定答案改为 `[0,38,58,15]`，离线检查增加到 58 项。空列表的原始教学错误仍保留。
-- Claude Code 补了子代理调用记录、团队权限和分支提交步骤。Codex 补了命令行首次登录、规则加载、检查脚本信任与副本复原。WorkBuddy 修正了周报变式，补了撤销授权的对照步骤和清理工作树前的合并核查。
-- 新增签到误判、叫号排序、胸牌换场、重复汇总等练习。豆包工作、WorkBuddy 和 DSH 的操作步骤附有官方界面图。
-- [练习入口](https://github.com/KimYx0207/AI-Coding-Guide-Zh/blob/8eaba5138449363d4bfb448adf5a02dcb85f8fb1/examples/README.md)新增座位表、变更单和出席记录。旧 OpenClaw 地址只保留指路页。原有小节书签可以找到新位置或有明确版次的历史案例。
+[配套练习](examples/README.md)保留了进度计算、周报、订单核对和资料问答的原始材料。原有历史教程仍可在[停止维护](docs/停止维护/README.md)目录查阅。
 
 ## [v5.7] - 2026-12-12
 
